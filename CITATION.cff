@@ -9,7 +9,7 @@ url: "https://github.com/fbhou/rayo-55"
 version: 1.0.1
 date-released: 2026-08-25
 doi: "10.5281/zenodo.22089268"
-license: MIT
+license-url: "https://github.com/fbhou/rayo-55/blob/main/LICENSE"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.22089205"

@@ -60,7 +60,7 @@ claim that 55 is globally minimal.
 - `count.py` - parser, canonical serializer, and recursive symbol counter
 - `note.tex` / `note.pdf` - complete proof and provenance note
 - `CITATION.cff` - citation and release metadata
-- `LICENSE` - MIT license
+- [`LICENSE`](LICENSE) - MIT + NO CLAUDE License (MITNC-1.0)
 
 ## Public baseline
 
