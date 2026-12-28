@@ -1,0 +1,99 @@
+Lean checked all 241 additional statements.
+Generating 462
+462 843473158 645570764 625237241 59565493 17634064 1845688 1772413
+264759627 placements, 1772413 strings match
+worker 3 checked 354483 / 354483 left 0 time 0.675594
+worker 2 checked 354482 / 354482 left 0 time 0.739936
+worker 4 checked 354483 / 354483 left 0 time 1.2324
+worker 0 checked 354482 / 354482 left 145 time 4.42007
+worker 1 checked 354483 / 354483 left 17 time 7.28947
+Total 1772413 left 162
+Six atoms before refinement 162
+left 23 at2 2 false 0 nonunique 4 small 3 seconds 0.174912
+left 25 at2 1 false 0 nonunique 4 small 3 seconds 0.190585
+left 22 at2 1 false 0 nonunique 5 small 4 seconds 0.178423
+left 21 at2 1 false 0 nonunique 4 small 6 seconds 0.17821
+left 23 at2 1 false 0 nonunique 6 small 3 seconds 0.207412
+Six atoms: matched 17 terminal cases
+Generating 454
+454 5382952873 3069045845 2750752304 562864879 98533240 52750405 40764275
+663052063 placements, 40764275 strings match
+worker 1 checked 1000000 / 8152855 left 38 time 25.024
+worker 2 checked 1000000 / 8152855 left 305 time 33.7375
+worker 3 checked 1000000 / 8152855 left 323 time 42.6092
+worker 0 checked 1000000 / 8152855 left 236 time 72.6651
+worker 2 checked 2000000 / 8152855 left 893 time 80.1781
+worker 3 checked 2000000 / 8152855 left 768 time 96.7226
+worker 4 checked 1000000 / 8152855 left 0 time 97.1519
+worker 1 checked 2000000 / 8152855 left 67 time 100.548
+worker 4 checked 2000000 / 8152855 left 0 time 112.574
+worker 2 checked 3000000 / 8152855 left 1350 time 130.218
+worker 3 checked 3000000 / 8152855 left 1529 time 189.584
+worker 0 checked 2000000 / 8152855 left 878 time 190.167
+worker 4 checked 3000000 / 8152855 left 114 time 192.126
+worker 4 checked 4000000 / 8152855 left 146 time 205.755
+worker 1 checked 3000000 / 8152855 left 111 time 211.387
+worker 4 checked 5000000 / 8152855 left 202 time 222.386
+worker 2 checked 4000000 / 8152855 left 2041 time 223.14
+worker 3 checked 4000000 / 8152855 left 1673 time 228.42
+worker 4 checked 6000000 / 8152855 left 306 time 260.11
+worker 2 checked 5000000 / 8152855 left 2175 time 260.489
+worker 1 checked 4000000 / 8152855 left 111 time 270.787
+worker 0 checked 3000000 / 8152855 left 1496 time 281.951
+worker 0 checked 4000000 / 8152855 left 1906 time 340.131
+worker 1 checked 5000000 / 8152855 left 139 time 341.261
+worker 4 checked 7000000 / 8152855 left 367 time 344.421
+worker 4 checked 8000000 / 8152855 left 367 time 352.84
+worker 4 checked 8152855 / 8152855 left 367 time 353.785
+worker 1 checked 6000000 / 8152855 left 173 time 401.853
+worker 0 checked 5000000 / 8152855 left 2892 time 453.758
+worker 1 checked 7000000 / 8152855 left 173 time 471.001
+worker 0 checked 6000000 / 8152855 left 3097 time 499.615
+worker 3 checked 5000000 / 8152855 left 4541 time 512.395
+worker 0 checked 7000000 / 8152855 left 3125 time 521.451
+worker 3 checked 6000000 / 8152855 left 4613 time 526.8
+worker 1 checked 8000000 / 8152855 left 182 time 528.159
+worker 1 checked 8152855 / 8152855 left 182 time 536.114
+worker 2 checked 6000000 / 8152855 left 5024 time 549.181
+worker 2 checked 7000000 / 8152855 left 5088 time 569.118
+worker 3 checked 7000000 / 8152855 left 4637 time 573.923
+worker 0 checked 8000000 / 8152855 left 3228 time 577.313
+worker 0 checked 8152855 / 8152855 left 3242 time 583.792
+worker 2 checked 8000000 / 8152855 left 5303 time 590.008
+worker 3 checked 8000000 / 8152855 left 4637 time 591.771
+worker 3 checked 8152855 / 8152855 left 4637 time 594.383
+worker 2 checked 8152855 / 8152855 left 5670 time 596.174
+Total 40764275 left 14098
+Five atoms before refinement 14098
+After shortening 12833
+After diagram chase 8541
+left 1387 at2 0 false 104 nonunique 14 small 203 seconds 72.1443
+left 1403 at2 0 false 98 nonunique 20 small 187 seconds 73.0249
+left 1399 at2 0 false 90 nonunique 18 small 201 seconds 73.3854
+left 1410 at2 0 false 90 nonunique 27 small 182 seconds 74.0844
+left 1416 at2 0 false 93 nonunique 15 small 184 seconds 75.0451
+After additional point tests 7015
+After one universal 4613
+2912 117 12 1391 181 6.30428
+35382
+AEEA 47 47
+AAEA 11 11
+AAEE 69 69
+AAAE 29 29
+EAEE 864 376
+EAEA 192 192
+EAAE 491 377
+EEAA 57 57
+EEAE 989 615
+AEEE 157 157
+EAAA 2 2
+AEAA 3 3
+AEAE 1 1
+After suffix tests 1936
+After extra instantiation 0 974
+After extra instantiation 1 931
+352 210 8 359 2 26.4906
+rank 30
+Five atoms: 322 cases matched 205 normalized statements
+Boundary check complete. Combine with the main proof and the mathematical reductions.
+Elapsed 1074.59

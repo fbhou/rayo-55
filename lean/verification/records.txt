@@ -1,0 +1,8 @@
+54 symbols, 52 regions, 613 batches, 19,557,987 candidates, 12,083 exceptions
+  main record headers [(0, 12083), (1, 9283278), (2, 9197307), (3, 45957), (4, 1019362)]
+  exception classes [(0, 11172), (1, 134), (2, 617), (3, 160)]
+  Every exception is referenced once, in order.
+55 symbols, 39 regions, 538 batches, 21,292,751 candidates, 10,225 exceptions
+  main record headers [(0, 10225), (1, 9763804), (2, 10668612), (3, 57893), (4, 792217)]
+  exception classes [(0, 3963), (1, 3934), (2, 1465), (3, 253), (4, 610)]
+  Every exception is referenced once, in order.

@@ -1,0 +1,110 @@
+Upper bound: 55 symbols, free variable x
+Statements in Manual.lean matched the primitive formula and 215 case codes.
+Work directory: (temporary)
+Lean checked the upper bound and all 215 terminal cases.
+Compiling matrix
+Compiling sparse
+Compiling reason
+Compiling replay
+Compiling matrix_audit
+Compiling graph_audit
+Concrete profile checks: 322 parameter pairs
+Ordinal tail: both directions checked at 6 -> 7
+All minimal EEA rows individually realized: 6321
+All minimal EAA rows individually realized: 685
+Boundary and invalid-certificate controls passed.
+EAA obligations 2 competitors 35
+onechange.in nodes 1661 edges 30976 queries 3
+nested.in nodes 6762 edges 209060 queries 10
+6 retained 36 tested 36 elapsed 0.0063291
+9 retained 139 tested 139 elapsed 0.0064855
+12 retained 476 tested 476 elapsed 0.0067431
+15 retained 1102 tested 1102 elapsed 0.0073464
+18 retained 3261 tested 3261 elapsed 0.0096945
+21 retained 10272 tested 10272 elapsed 0.014651
+24 retained 25224 tested 25224 elapsed 0.0267984
+27 retained 68820 tested 68820 elapsed 0.0703043
+30 retained 220493 tested 220493 elapsed 0.223398
+33 retained 587625 tested 587625 elapsed 0.741935
+36 retained 1636416 tested 1636416 elapsed 2.72861
+39 retained 1636416 tested 39491620 elapsed 10.7998
+42 retained 1636416 tested 98173067 elapsed 24.8122
+EEA2 0
+AAE2 0
+EAA2 0
+Matrices tested 98173067, survivors 0
+4 variables, 1636416 stored
+Scalar checks 134154991, no surviving matrices
+30 retained 14 tested 0 elapsed 0.0186416
+30 retained 4004 tested 0 elapsed 0.0212143
+36 retained 1636416 tested 0 elapsed 2.38418
+nested tested 9139024 elapsed 26.2143
+EAE2 0
+AEA2 0
+EAE3 0
+AEA3 0
+EAE4 0
+AEA4 0
+EAE5 0
+AEA5 0
+EAE6 0
+AEA6 0
+Matrices tested 9139024, survivors 0
+4 variables, 1636416 stored
+3 variables, 4004 stored
+2 variables, 14 stored
+Scalar checks 9139024, no surviving matrices
+441 336211 149616 109841 11600 337 337 46
+125 graphs, 9588 placements, 46 strings match
+441.txt 46 left 0 refuted 2 uniform 42 witnesses 2 words 451 time 0.0003524
+Verified 46 certificates, left 0
+442 5371232 2206580 1578949 231262 12265 12265 659
+125 graphs, 137275 placements, 659 strings match
+442.txt 659 left 0 refuted 209 uniform 422 witnesses 28 words 6947 time 0.003605
+Verified 659 certificates, left 0
+443 40152191 15585533 10997362 2191659 138360 138360 5149
+125 graphs, 1047912 placements, 5149 strings match
+443.txt 5149 left 0 refuted 2026 uniform 3042 witnesses 81 words 56827 time 0.0536368
+Verified 5149 certificates, left 0
+444 173677999 64614211 45190323 11886360 813487 813487 24645
+125 graphs, 4581207 placements, 24645 strings match
+444.txt 24645 left 2 refuted 10772 uniform 13272 witnesses 599 words 309501 time 1.66849
+Verified 24643 certificates, left 2
+445 477856748 172200830 119722792 40427531 2928680 2928680 75959
+125 graphs, 12781305 placements, 75959 strings match
+445.txt 75959 left 106 refuted 34107 uniform 40560 witnesses 1186 words 1053831 time 15.893
+Verified 75853 certificates, left 106
+451 2772308 1823349 1675990 137628 16283 3250 2686
+722 graphs, 411197 placements, 2686 strings match
+451.txt 2686 left 0 refuted 90 uniform 2436 witnesses 160 words 27919 time 0.0073623
+Verified 2686 certificates, left 0
+452 73651242 45549030 41326415 4750963 726904 230947 188464
+722 graphs, 9782282 placements, 188464 strings match
+452.txt 188464 left 24 refuted 34201 uniform 149830 witnesses 4409 words 1897835 time 2.04801
+Verified 188440 certificates, left 24
+453 838455697 495595654 446359556 69664429 11629786 5098988 4012514
+722 graphs, 106379428 placements, 4012514 strings match
+453.txt 4012514 left 83 refuted 1448595 uniform 2418340 witnesses 145496 words 43877271 time 61.5282
+Verified 4012431 certificates, left 83
+551 25229997 9186411 5633874 173259 3427 3427 783
+1296 graphs, 311886 placements, 783 strings match
+551.txt 783 left 0 refuted 21 uniform 727 witnesses 35 words 7918 time 0.0017357
+Verified 783 certificates, left 0
+552 719190598 240275684 143072579 6813526 263435 263435 27599
+1296 graphs, 8375953 placements, 27599 strings match
+552.txt 27599 left 0 refuted 8383 uniform 18535 witnesses 681 words 290558 time 1.67272
+Verified 27599 certificates, left 0
+q k r raw kept replayed symbolic manual
+4 4 1 336211 46 46 0 0
+4 4 2 5371232 659 659 0 0
+4 4 3 40152191 5149 5149 0 0
+4 4 4 173677999 24645 24643 2 0
+4 4 5 477856748 75959 75853 106 0
+4 5 1 2772308 2686 2686 0 0
+4 5 2 73651242 188464 188440 0 24
+4 5 3 838455697 4012514 4012431 0 83
+5 5 1 25229997 783 783 0 0
+5 5 2 719190598 27599 27599 0 0
+Sparse formulas: 4338504 certificates: 4338289 symbolic: 108 matched to written proofs: 107
+All computational checks passed. See the accompanying mathematical arguments.
+Elapsed seconds: 374.3

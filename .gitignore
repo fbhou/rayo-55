@@ -1,0 +1,23 @@
+# Local scratch and build directories
+tmp/
+__pycache__/
+*.pyc
+lean/.build/
+lean/.rebuild/
+*.olean
+*.ilean
+*.c.tmp
+
+# LaTeX build intermediates
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.synctex.gz
+*.aux
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+note.log

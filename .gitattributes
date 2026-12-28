@@ -1,0 +1,6 @@
+lean/evidence/*.dat -text
+lean/evidence/*.idx -text
+lean/evidence/*.dict -text
+lean/evidence55/*.dat -text
+lean/evidence55/*.idx -text
+lean/evidence55/*.dict -text

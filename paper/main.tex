@@ -1,0 +1,1138 @@
+% Hexagon submission source. Compile with pdfLaTeX (run three times).
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,tabularx,enumitem}
+\usepackage[a4paper,textwidth=6.3in,textheight=9.0in,centering]{geometry}
+\usepackage{microtype}
+\usepackage{needspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!35!black,urlcolor=blue!50!black,pdftitle={Rayo(54) = 2 and Rayo(55) = 3},pdfauthor={Quanxi Ju}]{hyperref}
+
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Rayo}{\operatorname{Rayo}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\TC}{\operatorname{TC}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\prg}[1]{\texttt{#1}}
+
+\setlist{leftmargin=1.8em,itemsep=2pt plus 1pt,topsep=3pt plus 1pt}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\title[$\Rayo(54) = 2$ and $\Rayo(55) = 3$]{$\operatorname{Rayo}(54) = 2$ and $\operatorname{Rayo}(55) = 3$}
+\author{Quanxi Ju}
+\email{kiku.senji.02@gmail.com}
+\thanks{Developed with AI assistance (GPT-6.3 Astra) and prepared for submission with Antigravity (Gemini~4 Neon); the complete Lean~4.36.0 formalization, verification suites, and logs are archived at \url{https://github.com/fbhou/rayo-55}. See the Code Availability and AI Disclosure section for full provenance details.}
+\date{December 29, 2026}
+\subjclass[2020]{Primary 03E47; Secondary 03B10, 03E30, 03-04, 68V15, 68V20}
+\keywords{Rayo's function, first-order set theory, set-theoretic definability, von Neumann ordinals, descriptive complexity, formal verification, Lean~4}
+
+\begin{document}
+{\footnotesize\fontencoding{OT1}\selectfont}% Initialize font expansion before math roman use.
+
+\begin{abstract}
+We determine the exact values of Rayo's function through $55$ symbols in its original primitive first-order language of set theory, under the bounded-length convention permitting at most $n$ symbols. We prove that the shortest formulas uniquely defining the finite von Neumann ordinals $0$, $1$, and $2$ over the full well-founded universe of pure sets have lengths $10$, $30$, and $55$, respectively, and that no formula of length at most $55$ uniquely defines any finite ordinal $m \ge 3$. Consequently, $\operatorname{Rayo}(n)$ equals $0$ for $0 \le n \le 9$, $1$ for $10 \le n \le 29$, $2$ for $30 \le n \le 54$, and $3$ for $n = 55$; in particular, $\operatorname{Rayo}(54) = 2$ and $\operatorname{Rayo}(55) = 3$ (equivalently $\operatorname{Rayo}_{<}(55) = 2$ and $\operatorname{Rayo}_{<}(56) = 3$ under the strict-length convention). We also exhibit a new optimal five-atom definition of $2$ of quantifier depth two whose uniqueness follows from Extensionality alone. Both main theorems---the sharp $55$-symbol threshold and $\operatorname{Rayo}(55) = 3$---are formally verified end-to-end in Lean~4.36.0 (standard library only, no Mathlib) from raw primitive token streams over an explicit universe-polymorphic iterative set model, using only standard foundational axioms together with $95$ closed \texttt{native\_decide} computations replayed by \texttt{leanchecker --fresh}, alongside an independent C++17/Python cross-check archived at \url{https://github.com/fbhou/rayo-55}.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+Rayo's function \cite{Rayo,MathWorld} measures the expressive power of short formulas in pure first-order set theory. Working in the standard well-founded universe $V$ of pure sets with the von Neumann encoding $0 = \varnothing$ and $m+1 = m \cup \{m\}$ (see, e.g., \cite{Jech}), we fix the austere primitive grammar $\cL_{\mathrm{Rayo}}$ from Rayo's presentation \cite{Rayo}:
+\begin{equation}\label{eq:grammar}
+ \phi \;::=\; u \in v \;\mid\; u = v \;\mid\; (\neg \phi) \;\mid\; (\phi \wedge \psi) \;\mid\; \exists u(\phi),
+\end{equation}
+where variables are single-symbol tokens drawn from an unlimited alphabet and whitespace is omitted from canonical strings. Every variable, relation symbol ($\in$, $=$), connective ($\neg$, $\wedge$), quantifier ($\exists$), and parenthesis counts as one symbol. Accordingly, the symbol length $L(\phi)$ of a formula $\phi \in \cL_{\mathrm{Rayo}}$ satisfies the structural recursion
+\begin{equation}\label{eq:len-rec}
+\begin{aligned}
+ L(u \in v) &= L(u = v) = 3, & L((\neg \phi)) &= L(\phi) + 3, \\
+ L((\phi \wedge \psi)) &= L(\phi) + L(\psi) + 3, & L(\exists u(\phi)) &= L(\phi) + 4.
+\end{aligned}
+\end{equation}
+
+\begin{lemma}[Length identity]\label{lem:cost}
+Let $\phi \in \cL_{\mathrm{Rayo}}$ contain $k \ge 1$ occurrences of atomic subformulas, $q \ge 0$ occurrences of $\exists$, and $r \ge 0$ occurrences of $\neg$. Then $\phi$ contains exactly $k-1$ occurrences of $\wedge$, and
+\begin{equation}\label{eq:cost}
+ L(\phi) = 6k + 4q + 3r - 3.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Immediate by structural induction on \eqref{eq:grammar}: an atomic formula has $(k,q,r)=(1,0,0)$ and length $3 = 6-3$; applying $\neg$ increments $r$ by $1$ and $L$ by $3$; applying $\exists u$ increments $q$ by $1$ and $L$ by $4$; and forming $(\phi \wedge \psi)$ adds $k$, $q$, $r$ across the two subtrees while increasing $L$ by $3$, matching $6(k_1+k_2)+4(q_1+q_2)+3(r_1+r_2)-3 = (6k_1+4q_1+3r_1-3)+(6k_2+4q_2+3r_2-3)+3$.
+\end{proof}
+
+A formula $\phi(x) \in \cL_{\mathrm{Rayo}}$ whose sole free variable is $x$ \emph{uniquely names} a finite von Neumann ordinal $m \in \omega$ if $m$ is its unique satisfying assignment over the \emph{entire} well-founded universe $V$:
+\[
+ V \models \phi(m) \qquad \text{and} \qquad \forall s \in V,\; \bigl(V \models \phi(s) \implies s = m\bigr).
+\]
+Crucially, uniqueness is tested over all sets in $V$, not merely over finite ordinals, and quantifiers range over all of $V$. Following the bounded-length convention of \cite{MathWorld}, we define $\Rayo(n)$ to be the least natural number strictly greater than every finite von Neumann ordinal uniquely named by a formula of length \emph{at most} $n$. Under the alternative strict-length convention $\Rayo_{<}(n)$ permitting \emph{fewer than} $n$ symbols, one simply has $\Rayo_{<}(n+1) = \Rayo(n)$ for all $n \ge 0$.
+
+For small lengths, $0$ is named in $10$ symbols by $(\neg\exists a(a\in x))$ and $1$ is named in $30$ symbols (Section~\ref{sec:upper}; cf.~\cite{OEIS}). Until August 2026, the shortest publicly recorded formula naming $2$ had $56$ symbols \cite{Googology}; this upper bound was lowered to $55$ symbols in \cite{Rayo55} by a six-atom formula $\varphi_1$ using both Extensionality and Foundation, giving $\Rayo(55) \ge 3$. In Section~\ref{sec:upper} we also present a structurally new $55$-symbol definition $\varphi_2$ of $2$, semantically equivalent to
+\[
+ \forall a\Bigl[\bigl(\exists b\in x\;\; b \neq a\bigr) \;\wedge\; \neg\bigl((\exists c\;\; c\in a) \wedge (\exists d\in x\;\; a\in d)\bigr)\Bigr].
+\]
+Its first conjunct forces $x$ to contain at least two distinct elements, while its second forbids any two-step chain $c\in a\in d\in x$, forcing every $d\in x$ to belong to $\{0,1\}$. Sharing the single outer universal quantifier $\forall a$ across both conditions compresses the formula to $55$ symbols at quantifier depth only $2$ and eliminates any reliance on Foundation.
+
+No sharp lower bound ruling out shorter definitions of $2$---or of any larger finite ordinal $m \ge 2$ that might jump past $2$ at length $\le 54$---had previously been established, nor had the exact value of $\Rayo(55)$ been determined. Our first main theorem settles the exact symbol threshold for reaching $3$.
+
+\begin{theorem}[Exact symbol threshold for $\Rayo(n)\ge 3$]\label{thm:threshold}
+In the standard well-founded universe $V$ of pure sets, no formula in $\cL_{\mathrm{Rayo}}$ of length at most $54$ uniquely names any finite von Neumann ordinal $m \ge 2$. Together with the $30$-symbol definition of $1$ and the $55$-symbol definitions of $2$,
+\[
+ \Rayo(n) = 2 \quad (30 \le n \le 54), \qquad \Rayo(55) \ge 3, \qquad \text{and} \qquad \min\{n : \Rayo(n) \ge 3\} = 55.
+\]
+Under the strict-length convention, $\min\{n : \Rayo_{<}(n) \ge 3\} = 56$.
+\end{theorem}
+
+Building on Theorem~\ref{thm:threshold}, we resolve the boundary case of length exactly $55$.
+
+\begin{theorem}[Exact boundary evaluation at length $55$]\label{thm:boundary}
+In the standard well-founded universe $V$ of pure sets, no formula in $\cL_{\mathrm{Rayo}}$ of length $55$ uniquely names any finite von Neumann ordinal $m \ge 3$. Consequently,
+\[
+ \Rayo(55) = 3 \qquad (\text{equivalently } \Rayo_{<}(56) = 3).
+\]
+\end{theorem}
+
+Combining Theorems~\ref{thm:threshold} and~\ref{thm:boundary} with the analytic arguments of Section~\ref{sec:analytic} and the depth-$\le 2$ full-universe calculation of Section~\ref{sec:upper} determines the complete initial segment of $\Rayo(n)$ up to $n = 55$.
+
+\begin{corollary}[Complete initial values through $55$ symbols]\label{cor:initial}
+Under the bounded-length convention of Section~\ref{sec:intro}, the shortest formulas uniquely naming $0$, $1$, and $2$ have lengths $10$, $30$, and $55$, respectively, and
+\[
+ \Rayo(n) \;=\;
+ \begin{cases}
+  0, & 0 \le n \le 9, \\
+  1, & 10 \le n \le 29, \\
+  2, & 30 \le n \le 54, \\
+  3, & n = 55.
+ \end{cases}
+\]
+\end{corollary}
+
+\begin{remark}[Complete Lean~4 formalization and independent cross-check]\label{rem:scope}
+The proof of Theorem~\ref{thm:threshold} is completely independent of Theorem~\ref{thm:boundary}. Conversely, Theorem~\ref{thm:boundary} uses Theorem~\ref{thm:threshold} to know that any length-$55$ counterexample naming $m \ge 3$ is minimal among formulas naming ordinals $\ge 3$. Both main theorems are established by two complementary pillars archived at \url{https://github.com/fbhou/rayo-55}:
+\begin{enumerate}
+\item \emph{Complete end-to-end Lean~4.36.0 formalization (\prg{lean/}, Section~\ref{sec:lean}):} Using only the Lean~4 standard library (no Mathlib, no Lake, and no external Python or C++ searchers trusted), \path{lean/Rayo.lean} proves the top-level theorem \prg{Rayo.result}, establishing \prg{global\_tokens}, \prg{global\_threshold}, \prg{global\_plateau}, and \prg{global\_value} directly from raw primitive symbol streams over an explicit universe-polymorphic iterative set model \prg{Rayo.Iterative.V.\{u\}}. Every structural, parsing, set-model, enumeration-coverage, pruning-soundness, certificate-soundness, and positive-control theorem depends solely on Lean's standard axioms (\prg{propext}, \prg{Classical.choice}, \prg{Quot.sound}), with zero \prg{sorry} and zero custom axioms. The closed finite certificate replays across $19{,}557{,}987$ threshold candidates ($L \le 54$) and $21{,}292{,}751$ boundary candidates ($L = 55$) use $54 + 41 = 95$ \prg{native\_decide} computations inside Lean, replayed from an empty environment by both \prg{leanchecker --fresh} and \prg{leanchecker-paranoid --fresh}.
+\item \emph{Human-readable mathematical proof and independent C++17/Python cross-check (\prg{results/}, Sections~\ref{sec:analytic}--\ref{sec:boundary} and Appendix~\ref{app:boundary}):} Sections~\ref{sec:analytic}--\ref{sec:boundary} give the full conceptual proof---analytic transfer embeddings, level-stratified permutations, unbounded three-quantifier diagram reductions, dual C++17 enumerations, standalone certificate replay, and the corrected legacy boundary pipeline---which serves both as a self-contained mathematical exposition and as an independent algorithmic cross-check (using distinct normal forms, pruning strategies, and matrix/diagram encodings). In particular, the depth-$\le 2$ dynamic-programming calculation in \prg{results/Rayo-search/depth2.py} (Remark~\ref{rem:search}) supplies the short finite check used for the $10 \le n \le 29$ regime of Corollary~\ref{cor:initial}.
+\end{enumerate}
+Section~\ref{sec:repro} summarizes the exact trust boundary and reproduction commands for both routes.
+\end{remark}
+
+\subsection*{Proof architecture}
+Suppose toward a contradiction that some formula of length at most $54$ uniquely names a finite ordinal $m \ge 2$, and choose one of minimum length. By Lemma~\ref{lem:cost}, $6k + 4q + 3r \le 57$. Table~\ref{tab:partition} and Figure~\ref{fig:deps} summarize the global partition of parameters in the human-readable proof and show how it aligns with the unified end-to-end Lean~4 formalization of Section~\ref{sec:lean}.
+
+\begin{table}[ht]
+\centering
+\caption{Global partition of formula parameters $(q,k,r)$ for Theorem~\ref{thm:threshold} ($L \le 54$, i.e.\ $6k+4q+3r \le 57$) and Theorem~\ref{thm:boundary} ($L = 55$, i.e.\ $6k+4q+3r = 58$). In the unified Lean~4 formalization (Section~\ref{sec:lean}), all $3 \le q \le 7$ ($L \le 54$) and all five weight-$58$ budgets ($L = 55$) are handled directly by the formally verified block-tree enumerator and certificate checker.}
+\label{tab:partition}
+\renewcommand{\arraystretch}{1.16}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.38in}>{\raggedright\arraybackslash}p{1.22in}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Regime & Parameters & Exclusion mechanism (Sections~\ref{sec:analytic}--\ref{sec:boundary} / Lean~4 in \S\ref{sec:lean}) \\
+\midrule
+$L \le 54$, $q \le 2$ & all valid $(k,r)$ & Analytic two-round transfer (Propositions~\ref{prop:uniform}, \ref{prop:two}; Lean \prg{Rayo.Two}) \\
+$L \le 54$, $q = 3$ & matrix budget $\le 42$ & Unbounded $c$-diagrams \& dual circuits (\S\ref{sec:three}); direct Lean block replay ($16.76\text{M}$ candidates, \S\ref{sec:lean}) \\
+$L \le 54$, $q \ge 4$, $k \ge 6$ & $r=0$ or $(4,6,1)$ & Analytic embeddings and two-step pullback (Prop.~\ref{prop:461}; Lean replay) \\
+$L \le 54$, $q \ge 4$, $k \le 5$ & disconnected graphs & Single-edge elimination \& level-$\le 2$ permutation (Prop.~\ref{prop:connect}; Lean \prg{Levels}) \\
+$L \le 54$, $q \ge 4$, $k \le 5$ & $10$ connected triples & Dual C++ enum.\ ($4.34\text{M}$) + $215$ Lean terminals (\S\ref{sec:sparse}); Lean unified replay ($2.80\text{M}$ for $q \ge 4$, \S\ref{sec:lean}) \\
+\midrule
+$L = 55$, $m \ge 3$ & $q \not\equiv 1 \pmod 3$, $q=1$, $q \ge 7$, $k \in \{4,7\}$ & Budget parity, connectivity, pure existential embedding, level-$\le 3$ permutation (Prop.~\ref{prop:bdy-reduce}; Lean \prg{Edge.Schedule}) \\
+$L = 55$, $m \ge 3$ & $(4,6,2)$ and $(4,5,4)$ (Lean: $5$ budgets) & Independent C++/Python pipeline ($42.54\text{M}$ pruned, $322$ Lean terminals, \S\ref{sec:boundary}); unified Lean replay ($21.29\text{M}$ candidates, \S\ref{sec:lean}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Latex,font=\scriptsize,
+  box/.style={draw,rounded corners=2pt,align=center,inner sep=3pt,minimum height=0.58cm},
+  ana/.style={box,fill=blue!6},
+  lean/.style={box,fill=purple!10},
+  comp/.style={box,fill=orange!10},
+  thm/.style={box,fill=green!10,font=\scriptsize\bfseries}]
+  \node[ana] (cost) at (2.10,3.35) {Length identity \&\\minimality (\S\ref{sec:intro}, \S\ref{sec:analytic})};
+  \node[ana] (upper) at (8.10,3.35) {Explicit names of $0,1,2$\\at $10,30,55$ (\S\ref{sec:upper})};
+  \node[comp] (d2) at (11.55,3.35) {Depth-$\le 2$ DP on $V_4$\\(\prg{depth2.py}, \S\ref{sec:upper})};
+
+  \node[lean] (l54) at (-0.45,1.95) {Primary Lean~4 proof ($L \le 54$):\\$52$ regions, $54$ \prg{native\_decide} (\S\ref{sec:lean})};
+  \node[comp] (c54) at (4.75,1.95) {Independent C++/Python route:\\$q\le 2$, $q=3$ circuits, $q\ge 4$ (\S\ref{sec:analytic}--\ref{sec:sparse})};
+
+  \node[thm] (t1) at (2.15,0.55) {Theorem~\ref{thm:threshold}: $\Rayo(n)=2$ ($30\le n\le 54$), $\Rayo(55)\ge 3$};
+
+  \node[lean] (l55) at (-0.45,-0.80) {Primary Lean~4 boundary ($L=55$):\\$39$ regions, $+41$ \prg{native\_decide} (\S\ref{sec:lean})};
+  \node[comp] (c55) at (4.75,-0.80) {Independent C++/Python boundary:\\$(4,6,2),(4,5,4)$ + $322$ Lean (\S\ref{sec:boundary})};
+
+  \node[thm] (t2) at (2.15,-2.15) {Theorem~\ref{thm:boundary}: $\Rayo(55) = 3$};
+  \node[thm] (cor) at (11.55,-0.80) {Corollary~\ref{cor:initial}:\\$\Rayo(0\text{--}55)$};
+
+  \draw[->] (cost) -- (l54);
+  \draw[->] (cost) -- (c54);
+  \draw[->] (l54) -- (t1);
+  \draw[->] (c54) -- (t1);
+  \draw[->] (upper.south) -- (8.10,1.25) -| ([xshift=2.4cm]t1.north);
+  \draw[->] (8.10,1.25) -| ([xshift=-0.45cm]cor.north);
+  \draw[->] (d2) -- (cor);
+  \draw[->] (t1) -- (l55);
+  \draw[->] (t1) -- (c55);
+  \draw[->] (l55) -- (t2);
+  \draw[->] (c55) -- (t2);
+  \draw[->] (t1.east) -| (8.70,-0.80) -- (cor.west);
+  \draw[->] (t2.east) -| (cor.south);
+\end{tikzpicture}
+\caption{Logical architecture of the proofs of Theorems~\ref{thm:threshold} and~\ref{thm:boundary} and Corollary~\ref{cor:initial}. Purple nodes denote the primary end-to-end Lean~4.36.0 formalization (\prg{lean/Rayo.lean}); orange nodes denote the independent C++17/Python verification suites (\prg{results/}); blue nodes are purely analytic.}
+\label{fig:deps}
+\end{figure}
+
+\section{Explicit Upper Bounds and Restricted-Grammar Optimality}\label{sec:upper}
+
+We first verify the elementary lower bounds on $\Rayo(n)$ coming from explicit formulas naming $0$, $1$, and $2$.
+
+\begin{proposition}[Definitions of $0$ and $1$]\label{prop:zero-one}
+In any universe of sets satisfying Extensionality and the existence of $\varnothing$ and $\{\varnothing\}$:
+\begin{enumerate}
+\item The $10$-symbol formula $(\neg\exists a(a\in x))$ uniquely names $0$, so $\Rayo(n) \ge 1$ for all $n \ge 10$.
+\item The $30$-symbol formula $(\exists a(a\in x)\wedge(\neg\exists a(\exists b((b\in a\wedge a\in x)))))$ uniquely names $1$, so $\Rayo(n) \ge 2$ for all $n \ge 30$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), $(k,q,r)=(1,1,1)$ gives $L = 6+4+3-3 = 10$; the formula asserts $\forall a(a\notin x)$, which holds iff $x = \varnothing = 0$ by Extensionality. For (2), $(k,q,r)=(3,3,1)$ gives $L = 18+12+3-3 = 30$. The first conjunct asserts that $x$ is nonempty; the second asserts that no $a \in x$ has an element $b \in a$, so every $a \in x$ equals $0$ by Extensionality. Thus $x$ is nonempty and $x \subseteq \{0\}$, forcing $x = \{0\} = 1$; conversely $x=1$ clearly satisfies both conjuncts. (Verified in Lean~4 as \prg{Rayo.Form.one\_unique}.)
+\end{proof}
+
+At length $55$, we exhibit two structurally distinct formulas uniquely naming $2$.
+
+\begin{proposition}[Two $55$-symbol definitions of $2$]\label{prop:upper55}
+Over the standard well-founded universe $V$, each of the following two $55$-symbol formulas in $\cL_{\mathrm{Rayo}}$ uniquely names $2 = \{0,1\}$:
+\begin{enumerate}
+\item \emph{(Six-atom, bounded-quantifier construction \cite{Rayo55})}
+\[
+ \varphi_1(x) \;:\equiv\; \text{\small\ttfamily $\exists$a($\exists$b(((a$\in$b$\wedge$(a$\in$x$\wedge$b$\in$x))$\wedge$($\neg$$\exists$c($\exists$d((c$\in$d$\wedge$(d$\in$x$\wedge$($\neg$a=c)))))))))}.
+\]
+\item \emph{(Five-atom, quantifier-depth-$2$ construction)}
+\[
+ \varphi_2(x) \;:\equiv\; \text{\small\ttfamily ($\neg$$\exists$a(($\neg$($\exists$b((b$\in$x$\wedge$($\neg$a=b)))$\wedge$($\neg$($\exists$b(b$\in$a)$\wedge$$\exists$b((b$\in$x$\wedge$a$\in$b))))))))}.
+\]
+\end{enumerate}
+In particular, $\Rayo(55) \ge 3$. Moreover, the uniqueness of $\varphi_2$ uses only Extensionality (not Foundation), whereas $\varphi_1$ uses both Extensionality and Foundation.
+\end{proposition}
+
+\begin{proof}
+For $\varphi_1$, we have $(k,q,r) = (6,4,2)$ and $5$ conjunctions, so $L(\varphi_1) = 18 + 15 + 6 + 16 = 55$. Semantically, $\varphi_1(x)$ states that there exist $a,b \in x$ with $a \in b$ such that for all $d \in x$ and $c \in d$, $c = a$. Taking $d = a \in x$ implies any $c \in a$ satisfies $c = a$, which Foundation forbids; hence $a = 0$. Taking $d = b \in x$ yields $b = \{a\} = 1$. Any $d \in x$ has all its elements equal to $a = 0$, so $d \in \{0,1\}$; thus $x = \{0,1\} = 2$. Conversely, $x=2$ with $a=0, b=1$ satisfies $\varphi_1$ (cf.~\cite{Rayo55}; formalized in Lean~4 as \prg{Rayo.Controls.source\_names\_two}). Without Foundation, a Quine atom $a=\{a\}$ would still satisfy the condition on $a$.
+
+For $\varphi_2$, we have $(k,q,r) = (5,4,4)$ and $4$ conjunctions, so $L(\varphi_2) = 15 + 12 + 12 + 16 = 55$. The three occurrences of $\exists b$ have disjoint scopes; renaming bound variables to avoid shadowing, $\varphi_2(x)$ is equivalent to
+\[
+ \forall a\,\Bigl[\bigl(\exists b\in x\;\; b \neq a\bigr) \;\wedge\; \neg\bigl((\exists c\;\; c\in a) \wedge (\exists d\in x\;\; a\in d)\bigr)\Bigr].
+\]
+Suppose $\varphi_2(x)$ holds. The second conjunct forbids any chain $c \in a \in d \in x$. Hence for every $d \in x$ and every $a \in d$, $a$ has no element, so $a = 0$ by Extensionality. Thus every $d \in x$ is a subset of $\{0\}$, so $d = 0$ or $d = 1$. On the other hand, applying the first conjunct to $a = 0$ produces $b \in x$ with $b \neq 0$, forcing $1 \in x$; applying it to $a = 1$ produces $b \in x$ with $b \neq 1$, forcing $0 \in x$. By Extensionality, $x = \{0,1\} = 2$. Conversely, if $x = 2$, then for every $a \in V$, at least one of $0, 1 \in 2$ differs from $a$, and no $d \in 2$ can contain a nonempty element $a$. Both symbol counting and uniqueness for $\varphi_2$ are checked in Lean~4.36.0 as \prg{Rayo55.literal\_upper} and \prg{Rayo.Form.two\_unique} (with exact string equality checked by \prg{Rayo.literal\_equal}).
+\end{proof}
+
+Table~\ref{tab:upper-cmp} contrasts the two optimal $55$-symbol constructions. Notice that $\varphi_2$ trades one atom and one conjunction ($-6$ symbols) for two additional negations ($+6$ symbols), reducing quantifier depth from $4$ to $2$.
+
+\begin{table}[ht]
+\centering
+\caption{Comparison of the two $55$-symbol definitions of $2$ in $\cL_{\mathrm{Rayo}}$.}
+\label{tab:upper-cmp}
+\renewcommand{\arraystretch}{1.15}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Formula & Atoms ($k$) & $\wedge$ & $\neg$ ($r$) & $\exists$ ($q$) & Length & Quantifier depth & Axioms used \\
+\midrule
+$\varphi_1$ (\prg{formula.txt}, \cite{Rayo55}) & $6$ & $5$ & $2$ & $4$ & $55$ & $4$ (bounded) & Extensionality + Foundation \\
+$\varphi_2$ (\prg{upper55.txt}) & $5$ & $4$ & $4$ & $4$ & $55$ & $2$ (unbounded) & Extensionality only \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Optimality in restricted grammars and depth-$\le 2$ initial lengths]\label{rem:search}
+Independent dynamic-programming searches (\path{results/Rayo-search/verify.py} and \path{results/Rayo-search/depth2.py}) establish that $55$ is already optimal in two natural fragments of $\cL_{\mathrm{Rayo}}$ and also determine the exact depth-$\le 2$ thresholds for $0$ and $1$:
+\begin{itemize}
+\item \emph{Bounded-quantifier fragment:} permitting only $\exists y(y\in t)$ (length $7$) and $\exists y((y\in t\wedge\psi))$ (length $10+L(\psi)$), truth depends only on $\TC(\{x\})$. Exhaustive truth-table minimization up to length $54$ finds no unique definition of $2$ over $V_4 = \cP^4(\varnothing)$ ($587$ non-constant unary classes at length $54$) and none of $3,\dots,15$ over $\{0,\dots,15\}$ ($20$ classes), while an Ehrenfeucht--Fra\"{\i}ss\'e gap-preservation argument rules out all ordinals $m \ge 15$ at depth $\le 4$ (and depth $5$ forces either pure existentiality or truncated heights $\min(v,d)$). At budget $55$, the search recovers a variant of $\varphi_1$.
+\item \emph{Full-universe quantifier-depth-$\le 2$ fragment (\prg{depth2.py}):} for free-variable inputs $x \in V_4$ (with all bound variables still ranging over the full universe $V$), exact two-round semantics collapses onto three layers: the $35$ admissible $3$-point diagrams of $(x,a,b)$, the $48$ realized two-round profiles of $(x,a)$, and the $16$ inputs $x \in V_4$. At each layer, starting from non-constant atomic tables at cost $3$, closing under complement ($+3$) and intersection ($c_1+c_2+3$), projecting from the preceding layer ($+4$), and retaining the minimum cost of each non-constant truth table yields exact minimum lengths for every depth-$\le 2$ formula. At budget $55$ (layer budgets $47,51,55$), there are $83{,}141$, $8{,}467$, and $282$ non-constant classes; the shortest formulas isolating $0$, $1$, and $2$ on $V_4$ have exact lengths $10$, $30$, and $55$, respectively (recovering $\varphi_2$ for $2$, and finding no definition of $3$). In particular, at budget $29$ (layer budgets $21,25,29$, giving $575$, $164$, and $16$ classes), no depth-$\le 2$ formula isolates $1$ on $V_4$, a fact used directly in Corollary~\ref{cor:initial}. Combining this with Proposition~\ref{prop:two} (all ordinals $m \ge 3$ share the same depth-$2$ root profile) shows that no depth-$\le 2$ formula of length $\le 54$ uniquely names any $m \ge 2$.
+\end{itemize}
+Both fragments show why any hypothetical length-$\le 54$ counterexample to Theorem~\ref{thm:threshold} must have quantifier depth at least $3$ and genuinely unbounded quantifiers. Furthermore, testing uniqueness over all sets (not just finite ordinals) is essential: for instance, the $54$-symbol formulas
+\[
+ \exists a\in x\,\exists b\in a\,\forall c\in x\,[c=b \vee (b\in x \wedge c=a)]
+ \quad\text{and}\quad
+ \forall a\,\exists b\in x\,[a\neq b \wedge \neg\exists c(a\in x \wedge c\in a \wedge b\neq c)]
+\]
+separate $2$ from small ordinals yet also accept the non-ordinals $\{1,2\}$ and $\{0,1,\{1\}\}$, respectively.
+\end{remark}
+
+\section{Minimality Reductions and Analytic Exclusions for \texorpdfstring{$L \le 54$}{L <= 54}}\label{sec:analytic}
+
+Assume toward a contradiction that some formula in $\cL_{\mathrm{Rayo}}$ of length at most $54$ uniquely names a finite von Neumann ordinal $m \ge 2$, and let $\varphi(x)$ be a counterexample of \emph{minimum possible length}. By Lemma~\ref{lem:cost},
+\begin{equation}\label{eq:budget54}
+ 6k + 4q + 3r \le 57.
+\end{equation}
+We rename all bound variables of $\varphi$ to fresh distinct names, disjoint from $x$ and from one another; this preserves both length and semantics. Any subformula whose truth value is identically true or identically false over $V$ (such as $u=u$ or $u\in u$) can be replaced by a Boolean constant and simplified via standard propositional identities, and any vacuous quantifier $\exists u(\psi)$ with $u$ not free in $\psi$ can be deleted. If the entire formula simplifies to a constant, it cannot uniquely name $m$; otherwise we obtain a strictly shorter equivalent formula, contradicting minimality. The same minimality argument is used throughout Sections~\ref{sec:analytic}--\ref{sec:sparse} (and formally in \prg{Rayo/Minimal.lean}).
+
+When analyzing quantifier prefixes, we may pull all quantifiers to the front while preserving ancestor order, flipping $\exists$ and $\forall$ across each negation. This prenex conversion never duplicates atoms or quantifiers and never increases the length of the quantifier-free matrix. We abbreviate existential and universal quantifiers in prenex prefixes by $E$ and $A$, respectively.
+
+\begin{lemma}[Transfer principle]\label{lem:transfer}
+Let $\psi(x)$ be a prenex formula with quantifier-free matrix $M$, and let $m \neq s$ be sets in $V$. Suppose we have a two-player strategy along the prefix of $\psi$ that responds to each $E$-variable chosen on input $m$ with a value on input $s$, and responds to each $A$-variable chosen on input $s$ with a value on input $m$, such that at the end of the prefix every atomic formula occurring in $M$ has the same truth value (or more generally, $M$ on input $m$ implies $M$ on input $s$). Then $V \models \psi(m)$ implies $V \models \psi(s)$, so $\psi$ does not uniquely name $m$. Moreover, variables belonging to other connected components of the variable-atom incidence graph may simply be copied identically between the two sides.
+\end{lemma}
+
+\begin{proof}
+Direct induction on the length of the quantifier prefix.
+\end{proof}
+
+\begin{proposition}[Uniform-polarity prefixes]\label{prop:uniform}
+Over the standard well-founded universe $V$:
+\begin{enumerate}
+\item No formula with a purely existential prenex prefix ($E\cdots E$) uniquely names any finite ordinal $m \ge 0$.
+\item No formula with a purely universal prenex prefix ($A\cdots A$) uniquely names any finite ordinal $m \ge 1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), define $f : V \to V$ by $\in$-recursion via
+\[
+ f(t) = \{f(u) : u \in t\} \cup \{0\}.
+\]
+No set in the image of $f$ is empty, so $0 \notin \operatorname{im}(f)$. By $\in$-induction on rank, $f(u) = f(v) \iff u = v$ (if $f(u)=f(v)$ then removing the unique element $0$ gives $\{f(w):w\in u\} = \{f(w):w\in v\}$, whence $u=v$ by induction and Extensionality), and $u \in t \iff f(u) \in f(t)$. Furthermore, $f(0) = \{0\} = 1$ and by induction $f(n) = n+1$ for every finite ordinal $n \ge 0$. Thus $f$ transfers any existential witnesses for $x=m$ to witnesses for $x=m+1 \neq m$, preserving all atomic truth values.
+
+For (2), given $m \ge 1$, choose a set $w \in V$ with $\rank(w) > \rank(m)$ and define $h : V \to V$ by $\in$-recursion via
+\[
+ h(0) = m, \qquad h(t) = \{h(u) : u \in t\} \cup \{w\} \quad (t \neq 0).
+\]
+Every $h(t)$ with $t \neq 0$ has rank strictly greater than $\rank(w) > \rank(m)$, so $h(t) \neq m = h(0)$ and $w \notin \operatorname{im}(h)$. By $\in$-induction, $h$ is injective and satisfies $u \in t \iff h(u) \in h(t)$ for all $u,t \in V$. Pulling universal choices at $s = 0 \neq m$ back along $h$ to $m$ preserves all atomic truth values, so Lemma~\ref{lem:transfer} yields $V \models \varphi(0)$.
+\end{proof}
+
+\begin{proposition}[At most two quantifiers, $q \le 2$]\label{prop:two}
+No formula in $\cL_{\mathrm{Rayo}}$ with $q \le 2$ quantifiers can uniquely name any finite von Neumann ordinal $m \ge 2$.
+\end{proposition}
+
+\begin{proof}
+If $q \le 1$, or if $q=2$ with prefix $EE$ or $AA$, Proposition~\ref{prop:uniform} applies (padding vacuous quantifiers if $q=0$). It remains to treat $EA$ and $AE$.
+
+For any finite ordinal $s \ge 2$ and any first-round choice $a \in V$, define the \emph{profile} of $(s,a)$ to be the atomic relation between $s$ and $a$ (equality and both directions of $\in$) together with the set of all $3$-point atomic diagrams realized by $(s,a,b)$ as $b$ ranges over $V$. The diagrams with $b=s$ or $b=a$ are determined by $(s,a)$, and if $b \notin s$, $b \notin a$, $b \notin \{s,a\}$, then $b$ can contain any prescribed subset of $\{s,a\}$ (consistent with $s=a$ if applicable) by taking $b$ to be that subset union a marker of rank exceeding $\max(\rank(s),\rank(a))$. The remaining diagrams are determined by the elements $b \in s \cup a$, which fall into three cases:
+\begin{enumerate}
+\item $a = s$: there is a single profile, independent of $s \ge 2$.
+\item $a \in s$: since $s$ is a finite ordinal, any $b \in s \setminus \{a\}$ satisfies either $b \in a$ (below $a$) or $a \in b$ (above $a$). Thus $a = 0$ realizes only ``above,'' $a = s-1$ realizes only ``below,'' and every interior element $0 < a < s-1$ (which exists iff $s \ge 3$) realizes \emph{both}, i.e.\ its set of diagrams is the exact union of the diagram sets of the two endpoints $a=0$ and $a=s-1$ (Figure~\ref{fig:transfer}(a)).
+\item $a \notin s$ and $a \neq s$: record first whether $s \in a$. For $b \in s$, we never have $a \in b$ (as $s$ is transitive and $a \notin s$), so it suffices to record whether $s \cap a$ and $s \setminus a$ are each nonempty. For $b \in a \setminus (s \cup \{s\})$, Foundation forbids $a \in b$, so it suffices to record whether $a \setminus (s \cup \{s\})$ contains an element containing $s$ and whether it contains an element not containing $s$. Every such realizable profile is independent of $s \ge 2$: realize $a \cap s$ as $\varnothing$, $\{1\}$, or $s$ according to the nonemptiness bits, add $s$ if required, and adjoin high-rank markers containing or not containing $s$ as required. (With no extra elements, $\varnothing$ and $s$ yield $a=0$ and $a=s$, already excluded by the case condition; taking $a \cap s = \{1\}$ guarantees $a$ is not an ordinal and hence $a \notin s$.)
+\end{enumerate}
+
+Consequently, passing from $m$ to $m+1$ preserves every profile realized at $m$ and at most adds the single interior profile (for $m=2$, where $m+1=3$ gains the interior element $1$). For an $EA$ formula, copy the witness $a$ at $m$ to a set $a'$ at $m+1$ having the identical profile; every $b'$ at $m+1$ then realizes a diagram already realized by some $b$ at $m$. For an $AE$ formula, if the opponent chooses $a'$ at $m+1$ realizing a profile already present at $m$, copy that profile back; if $a'$ realizes the new interior profile (when $m=2$), map it back to either endpoint ($a=0$ or $a=1$) at $m$, whose diagram set is a subset of the interior diagram set so every existential witness $b$ at $m$ can be matched at $m+1$. By Lemma~\ref{lem:transfer}, $V \models \varphi(m+1)$ in both cases.
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[>=Latex,font=\footnotesize]
+\begin{scope}[xshift=0cm]
+  \node[font=\footnotesize\bfseries] at (2.1,2.35) {(a) First-round profiles for $a \in s$ ($s \ge 2$)};
+  \draw[thick] (0,1.55) -- (4.2,1.55);
+  \foreach \x/\lab in {0.3/0, 2.1/{a\text{ (interior)}}, 3.9/{s-1}} {
+    \fill (\x,1.55) circle (2.2pt);
+    \node[above=3pt] at (\x,1.55) {$\lab$};
+  }
+  \node[below=5pt,align=center,font=\scriptsize] at (0.3,1.55) {only above\\($a \in b$)};
+  \node[below=5pt,align=center,font=\scriptsize] at (2.1,1.55) {union of\\endpoints};
+  \node[below=5pt,align=center,font=\scriptsize] at (3.9,1.55) {only below\\($b \in a$)};
+  \draw[->,densely dashed,blue!55!black] (0.55,0.48) to[bend right=18] (1.65,0.48);
+  \draw[->,densely dashed,blue!55!black] (3.65,0.48) to[bend left=18] (2.55,0.48);
+  \node[align=center,font=\scriptsize,text=black!75] at (2.1,-0.20) {Passing $m \to m+1$ only adds the interior\\profile when $m=2$, contained in $\mathrm{end}_0 \cup \mathrm{end}_1$.};
+\end{scope}
+\begin{scope}[xshift=7.4cm]
+  \node[font=\footnotesize\bfseries] at (2.5,2.35) {(b) Two-step pullback in $(q,k,r)=(4,6,1)$};
+  \node[draw,rounded corners=2pt,fill=blue!6,minimum width=1.05cm,minimum height=0.52cm] (g0) at (0.6,1.55) {$\gamma=\{\delta\}$};
+  \node[draw,rounded corners=2pt,fill=blue!6,minimum width=1.05cm,minimum height=0.52cm] (p0) at (2.55,1.55) {$p=\{\gamma\}$};
+  \node[draw,rounded corners=2pt,fill=blue!6,minimum width=1.15cm,minimum height=0.52cm] (gm) at (4.55,1.55) {$g(m)$};
+  \draw[->,thick] (g0) -- node[above,font=\scriptsize] {$\in$} (p0);
+  \draw[->,thick] (p0) -- node[above,font=\scriptsize] {$\in$} (gm);
+
+  \node[draw,rounded corners=2pt,fill=green!8,minimum width=1.05cm,minimum height=0.52cm] (o0) at (0.6,0.35) {$0$};
+  \node[draw,rounded corners=2pt,fill=green!8,minimum width=1.05cm,minimum height=0.52cm] (o1) at (2.55,0.35) {$1$};
+  \node[draw,rounded corners=2pt,fill=green!8,minimum width=1.15cm,minimum height=0.52cm] (om) at (4.55,0.35) {$m$};
+  \draw[->,thick] (o0) -- node[below,font=\scriptsize] {$\in$} (o1);
+  \draw[->,thick] (o1) -- node[below,font=\scriptsize] {$\in$} (om);
+
+  \draw[->,thick,red!65!black] (g0) -- (o0);
+  \draw[->,thick,red!65!black] (p0) -- (o1);
+  \draw[->,thick,red!65!black] (gm) -- (om);
+  \node[right=2pt,font=\scriptsize,text=black!75] at (5.15,1.55) {new};
+  \node[right=2pt,font=\scriptsize,text=black!75] at (5.15,0.35) {old};
+\end{scope}
+\end{tikzpicture}
+\caption{Key analytic transfer constructions in Section~\ref{sec:analytic}: (a) endpoint domination of interior profiles in the two-quantifier proof; (b) pullback of the newly introduced two-step chain $\gamma \in p \in g(m)$ to $0 \in 1 \in m$ when at most two inner variables occur in $(q,k,r)=(4,6,1)$.}
+\label{fig:transfer}
+\end{figure}
+
+\begin{proposition}[Budget $q \ge 4$ and $k \ge 6$]\label{prop:461}
+No formula of length at most $54$ with $q \ge 4$ and $k \ge 6$ can uniquely name any finite ordinal $m \ge 2$.
+\end{proposition}
+
+\begin{proof}
+Since $6k + 4q + 3r \le 57$, $q \ge 4$ and $k \ge 6$ force $3r \le 57 - 36 - 16 = 5$, so $r \in \{0,1\}$. If $r = 0$, the formula is purely existential and excluded by Proposition~\ref{prop:uniform}. Hence $(q,k,r) = (4,6,1)$. If no quantifier lies inside the single negation, the formula is again purely existential. Otherwise, pulling outer existential quantifiers to the front puts $\varphi$ into the form
+\[
+ \exists \bar{a}\,\bigl(P(x,\bar{a}) \wedge \neg \exists \bar{b}\,Q(x,\bar{a},\bar{b})\bigr),
+\]
+where $P$ and $Q$ are conjunctions of positive atomic formulas ($P$ possibly empty) and $|\bar{a}| + |\bar{b}| = 4$ with $|\bar{b}| \ge 1$. Fix outer witnesses $\bar{a}$ satisfying $\varphi(m)$.
+
+\emph{Case 1: $|\bar{a}| \le 1$.}
+If $|\bar{a}| = 0$, set $x' = 0 \neq m$ and define $h : V \to V$ recursively by $h(0) = m$ and $h(t) = \{h(u) : u \in t\}$ for $t \neq 0$. Then $h$ preserves $\in$ (and $=$), so any solution $\bar{b}'$ to $Q(0,\bar{b}')$ maps under $h$ to a solution $h(\bar{b}')$ to $Q(m,\bar{b})$, contradicting $\neg\exists\bar{b}\,Q(m,\bar{b})$. Hence $\varphi(0)$ holds.
+
+If $|\bar{a}| = 1$ with outer witness $a$, consider the atomic relation between $m$ and $a$:
+\begin{itemize}
+\item If $a \in m$, set $(x',a') = (1,0)$ and define $h(0)=a$, $h(1)=m$, and $h(t) = \{h(u) : u \in t\}$ for $t \notin \{0,1\}$.
+\item If $m \in a$, set $(x',a') = (0,1)$ and define $h(0)=m$, $h(1)=a$, and $h(t) = \{h(u) : u \in t\}$ for $t \notin \{0,1\}$.
+\item If $a = m$, set $(x',a') = (0,0)$ and define $h(0)=m$ and $h(t) = \{h(u) : u \in t\}$ for $t \neq 0$.
+\end{itemize}
+In each subcase, $x' \neq m$, the atomic relations between $x',a'$ match those between $m,a$ (so $P(x',a')$ holds), the base domain $\{0\}$ or $\{0,1\}$ is transitive, and $h$ preserves membership on it; hence $h$ preserves all positive atoms on $V$. Thus any solution to $Q(x',a',\bar{b}')$ pulls back to $Q(m,a,\bar{b})$, impossible.
+
+Finally, suppose $a \neq m$, $a \notin m$, and $m \notin a$; then $P$ imposes no constraint on $(x',a')$ (if $P$ were nonempty, it would fail at $(m,a)$). Suppose $Q$ were satisfiable at both $(0,1)$ and $(1,0)$. Merging equivalence classes of equality atoms in $Q$ and orienting each atom $u \in v$ as a directed edge $u \to v$, satisfiability at $(0,1)$ implies the quotient digraph is acyclic and places $x$ and $a$ in distinct classes; moreover, satisfiability at $(0,1)$ implies the class of $x$ has in-degree $0$ (since $0$ has no elements), while satisfiability at $(1,0)$ implies the class of $a$ has in-degree $0$. Assigning $m$ to the class of $x$, $a$ to the class of $a$, and then assigning each remaining class in topological order the set of values of its direct predecessors yields a solution to $Q(m,a,\bar{b})$, contradiction. Thus at least one of $(0,1)$ or $(1,0)$ satisfies $\varphi$ with $x' \neq m$.
+
+\emph{Case 2: $|\bar{a}| \ge 2$ (so $|\bar{b}| \le 2$).}
+Let $D = \TC(\{m,\bar{a}\})$ be a transitive set containing $m$ and all outer witnesses $\bar{a}$. Choose a set $\delta$ with $\rank(\delta) > \rank(D)$ and define $\gamma = \{\delta\}$ and $p = \{\gamma\}$. Define $g : D \to V$ by $\in$-recursion via
+\[
+ g(m) = m \cup \{p\}, \qquad g(t) = \{g(u) : u \in t\} \quad (t \in D \setminus \{m\}).
+\]
+For every $u \in m$, $\rank(u) < \rank(m)$, so $g(u) = u$ by induction; every value $g(t)$ either equals $t$ (when $m \notin \TC(\{t\})$) or has rank strictly above $\rank(p)$. Hence $\delta, \gamma, p \notin g(D)$, and $g(m)$ is the sole element of $g(D)$ containing $p$. By induction on rank and Extensionality, $g$ is injective and preserves and reflects $\in$ on $D$, with $g(m) \neq m$. Therefore $P(g(m), g(\bar{a}))$ holds.
+
+Suppose for contradiction that some tuple $\bar{b}'$ (of length at most $2$) satisfies $Q(g(m), g(\bar{a}), \bar{b}')$. We define a map $\tau$ on the finite set $F$ of values appearing among $g(m), g(\bar{a}), \bar{b}'$ preserving all true equality and membership relations (not necessarily injectively) and sending $g(t) \mapsto t$ for every $g(t) \in F \cap g(D)$:
+\begin{itemize}
+\item If $p \in F$, set $\tau(p) = 1 \in m$.
+\item If both $p \in F$ and $\gamma \in F$, set $\tau(\gamma) = 0 \in 1$ (Figure~\ref{fig:transfer}(b)). Since $|\bar{b}'| \le 2$ and $p,\gamma \notin g(D)$, this already exhausts all values in $\bar{b}'$.
+\item Any remaining unassigned value $z \in F$---including $\gamma$ itself in the subcase $p \notin F$ and $\gamma \in F$---cannot belong to any already assigned value: every element of $g(D)$ has all its members in $g(D) \cup \{p\}$, and the sole element of $p$ is $\gamma$ (if $p$ was assigned without $\gamma$, then $\gamma \notin F$; if $p \notin F$, then $\gamma$ belongs to no assigned element). Since $\in$ is acyclic on $F$, assign each remaining $z \in F$ in topological order of $\in$ by setting $\tau(z) = \{\tau(u) : u \in F,\, u \in z\}$.
+\end{itemize}
+Every membership edge inside $F$ is preserved by $\tau$ (for $g(t) \in g(D)$, its members in $F$ lie in $g(D)$ or equal $p$ when $t=m$, and $1 \in m$; for $p$, its only possible member in $F$ is $\gamma$, and $0 \in 1$; for unassigned $z$, preservation holds by definition). Thus $\tau(\bar{b}')$ satisfies $Q(m,\bar{a},\bar{b})$, contradicting $\neg\exists\bar{b}\,Q(m,\bar{a},\bar{b})$. Hence $\varphi(g(m))$ holds with $g(m) \neq m$.
+\end{proof}
+
+Next we analyze formulas with $k \le 5$ using the undirected incidence multigraph $G(\varphi)$, whose vertices are the variables ($x$ and the $q$ renamed bound variables) and whose edges correspond to occurrences of atomic formulas, ignoring direction of $\in$ while retaining parallel edges. By minimality, $G(\varphi)$ has no self-loops.
+
+\begin{lemma}[Level-assignment permutation lemma]\label{lem:level}
+Let $C$ be the connected component of $x$ in $G(\varphi)$. Suppose the vertices of $C$ admit an integer labeling $\ell : V(C) \to \mathbb{Z}_{\ge 0}$ with minimum value $0$ such that every equality atom $u = v$ in $C$ satisfies $\ell(u) = \ell(v)$ and every membership atom $u \in v$ in $C$ satisfies $\ell(v) = \ell(u) + 1$.
+\begin{enumerate}
+\item If $\ell(x) \le 2$, then $\varphi$ cannot uniquely name any finite ordinal $m \ge 2$.
+\item If $\ell(x) \le 3$, then $\varphi$ cannot uniquely name any finite ordinal $m \ge 3$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Given any transposition $\pi_0 : V \to V$ swapping two sets, define $\pi_i : V \to V$ recursively for $i \ge 0$ by
+\[
+ \pi_{i+1}(t) = \{\pi_i(u) : u \in t\}.
+\]
+By induction on $i$, each $\pi_i$ is a bijection of $V$ onto $V$ satisfying $u \in t \iff \pi_i(u) \in \pi_{i+1}(t)$ and $u = v \iff \pi_i(u) = \pi_i(v)$. Replacing every quantified variable $v \in V(C)$ via the bijection $\pi_{\ell(v)}$ and leaving all variables outside $C$ fixed preserves the truth value of every atomic formula regardless of quantifier order; hence $V \models \varphi(m) \iff V \models \varphi(\pi_{\ell(x)}(m))$.
+
+Pick a set $w \in V$ with $\rank(w) > \rank(m)$. If $\ell(x) = 0$, take $\pi_0$ swapping $m$ and $w$, so $\pi_0(m) = w \neq m$. If $\ell(x) \in \{1,2\}$ (with $m \ge 2$) or $\ell(x) = 3$ (with $m \ge 3$), take $\pi_0$ swapping $0$ and $w$. Since $0 \in m$ (for $m \ge 1$), $0 \in 1 \in m$ (for $m \ge 2$), and $0 \in 1 \in 2 \in m$ (for $m \ge 3$), the set $w$ occurs at depth $\ell(x)$ inside $\pi_{\ell(x)}(m)$, giving $\rank(\pi_{\ell(x)}(m)) > \rank(m)$ and therefore $\pi_{\ell(x)}(m) \neq m$.
+\end{proof}
+
+\begin{proposition}[Single-edge elimination and reduction to ten sparse triples]\label{prop:connect}
+Let $\varphi \in \cL_{\mathrm{Rayo}}$ be a minimal formula uniquely naming a set $m \in V$.
+\begin{enumerate}
+\item No connected component $C'$ of $G(\varphi)$ disjoint from $x$ can consist of a single edge.
+\item If $L(\varphi) \le 54$, $m \ge 2$ is a finite ordinal, $q \ge 4$, and $k \le 5$, then $G(\varphi)$ is connected and $(q,k,r)$ belongs to the ten triples
+\[
+ (4,4,r)\ (1\le r\le 5), \qquad (4,5,r)\ (1\le r\le 3), \qquad (5,5,r)\ (1\le r\le 2).
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (1), suppose a component $C'$ not containing $x$ consists of a single edge linking two bound variables $u,v$ by one atom $\alpha$. After pushing negations to the atoms in prenex form, the quantifier-free matrix is monotone in each signed literal. Because $u$ and $v$ occur nowhere else, the independent two-player quantifier game on the single signed literal $\pm\alpha$ (in the relative quantifier order of $u$ and $v$) has a definite truth value $c \in \{\top,\bot\}$ independent of all other variables (and independent of $m$): the existential player can enforce $\top$ if the game value is $\top$, and the universal player can enforce $\bot$ if it is $\bot$, even when other quantifiers intervene. Replacing $\pm\alpha$ by the constant $c$ produces an equivalent shorter formula (or a constant), contradicting minimality.
+
+For (2), suppose $G(\varphi)$ is disconnected. By (1), every component outside $C$ (the component of $x$) has at least $2$ edges. Since $k \le 5$, $C$ has at most $3$ edges. If $C$ has at most $2$ bound variables, Lemma~\ref{lem:transfer} together with Proposition~\ref{prop:two} (copying variables outside $C$ identically) transfers $m$ to another solution. Otherwise $C$ has at least $4$ vertices and at most $3$ edges, so $C$ is a tree on $4$ vertices with $3$ edges. Every tree admits a unique level assignment $\ell$ as in Lemma~\ref{lem:level} with minimum value $0$. If $\ell(x) \le 2$, Lemma~\ref{lem:level}(1) excludes $\varphi$. If $\ell(x) = 3$, then the $3$-edge tree must be a purely descending membership path $c \in b \in a \in x$ rooted at $x$. Then $x$ occurs only once, on the right-hand side of $a \in x$, so $\varphi(x)$ is either monotone or antitone in $x$ under inclusion; thus $m+1$ or $m-1$ is also a solution, contradiction.
+
+Hence $G(\varphi)$ is connected. A connected graph on $q+1$ vertices has $k \ge q$ edges, so $4 \le q \le k \le 5$. Proposition~\ref{prop:uniform} rules out $r=0$, and the budget \eqref{eq:budget54} yields $r \le \lfloor (57 - 6k - 4q)/3 \rfloor$, leaving precisely the ten triples listed above.
+\end{proof}
+
+\section{Exclusion of Three-Quantifier Formulas (\texorpdfstring{$q = 3$}{q = 3})}\label{sec:three}
+
+In this section we prove by diagram reductions and dual Boolean-circuit checks that no formula in $\cL_{\mathrm{Rayo}}$ of length at most $54$ with $q = 3$ quantifiers uniquely names any finite ordinal $m \ge 2$. (Section~\ref{sec:lean} gives an independent, completely formalized proof in Lean~4 via direct block-tree certificate replay without relying on the Boolean-circuit code below.) Write $x$ for the free variable and $a,b,c$ for the three bound variables in outer-to-inner prenex order.
+
+\subsection{Prefix taxonomy and scope cost}\label{sec:three-cost}
+After renaming bound variables and eliminating constant subformulas and vacuous quantifiers, pulling the three quantifiers to the front leaves a quantifier-free matrix budget of $54 - 3 \cdot 4 = 42$. If the three quantifiers do not lie on a single root-to-leaf path of the syntax tree, their partial ancestor order cannot require both some $E$ before some $A$ and some $A$ before some $E$ (three vertices cannot contain two disjoint ordered pairs), so they can be interleaved with at most one polarity change.
+
+Let $G(x)$ denote the version of the prenex formula whose outer quantifier is $E$: when the original prefix starts with $A$, we pass to the dual prefix and complemented matrix, analyzing the reversed requirement that $G$ is false at $m$ and true at every $y \neq m$.
+\begin{itemize}
+\item $EEE$ and $AAA$ are excluded by Proposition~\ref{prop:uniform}.
+\item $EEA$, $AAE$, $EAA$, and $AEE$: we test all Boolean matrices within the full budget $42$ (a conservative relaxation of syntax). For $AAE$, the program tests the uncomplemented matrix directly without charging for complementation.
+\item $EAE$ and $AEA$: only a single-path chain of three quantifiers needs treatment. Above the outermost quantifier $\exists a$, any sibling branch involves only the single free variable $x$ and is therefore constant, so only negations can occur above $\exists a$ (at most $0$ for $EAE$, or $1$ for $AEA$ after cancelling double negations). Stripping the outermost negation in $AEA$ leaves an $EAE$ formula $G$ of matrix budget at most $39$.
+
+Along the single chain of $G$, let $\neg_1$ be the first negation covering $\exists b$ (converting it to $\forall b$) and $\neg_2$ be the first negation below $\exists b$ covering $\exists c$ (restoring $\exists c$). Between $\exists a$ and $\neg_1$, any sibling branch depends only on $(x,a)$. If an even positive number of negations intervened between $\exists a$ and $\neg_1$, they would introduce a disjunct $\neg S(x,a)$ inside $\exists a$ for $EAE$ (or dually a conjunct $S(x,a)$ inside $\forall a$ for $AEA$), where $S(x,a)$ is quantifier-free. Since every nonempty set $x \in V$ (in particular every $m \ge 1$) realizes all four pairwise atomic relations with $a \in V$, the sentence $\exists a\,\neg S(x,a)$ has the same truth value on every $x \neq 0$: in $EAE$, if it holds at $m \ge 2$ then it also holds at $m+1$ (contradicting uniqueness), whereas if it fails at $m \ge 2$ then $\neg S(x,a)$ fails on all four relations and is identically false on $V$ (allowing deletion of the disjunct, contradicting minimality). Dually, in $AEA$, a conjunct $\forall a\,S(x,a)$ holding at $m \ge 2$ must hold on all four $(x,a)$-relations and hence identically on $V^2$ (since $x=0$ realizes a subset of those four relations), so $\forall a\,S(x,a) \equiv \top$ can be deleted.
+
+Hence no extra negation pairs can intervene between $\exists a$ and $\neg_1$: all sibling branches above $\neg_1$ conjoin into a single factor $P(x,a)$. Similarly, any quantifier-free $(x,a)$-conjunct between $\neg_1$ and $\exists b$ pulls inside $\exists b$, and all sibling branches between $\exists b$ and $\neg_2$ conjoin into a single factor $Q(x,a,b)$. Finally, below $\neg_2$, every sibling branch lacks $c$; since $V \neq \varnothing$, $\exists c$ distributes over both conjunction and disjunction, pulling directly below $\neg_2$ into a quantifier-free matrix $R(x,a,b,c)$ without altering length. Thus $G$'s matrix necessarily factors as
+\begin{equation}\label{eq:eae-scope}
+ P(x,a) \;\wedge\; \neg\bigl(Q(x,a,b) \wedge \neg R(x,a,b,c)\bigr),
+\end{equation}
+where $P$ and $Q$ are optional (each costing $L(\cdot)+3$ when present), and the two separating negations $\neg_1,\neg_2$ always cost $6$ symbols even if they become adjacent after prenexing. Charging this genuine scope cost of $6$ prevents spurious candidates that cannot be written in $\cL_{\mathrm{Rayo}}$ within length $54$.
+\end{itemize}
+
+\subsection{Exact atomic diagrams and finite elimination}\label{sec:three-diag}
+Between any ordered pair of sets $(u,v)$, Foundation restricts the atomic relationship to four mutually exclusive possibilities: incomparable ($u \neq v, u \notin v, v \notin u$), equal ($u = v$), $u \in v$, or $v \in u$. An atomic diagram on $(x,a,b,c)$ records these six pairwise relations in the order $(xa, xb, ab, xc, ac, bc)$, subject to congruence of equality and acyclicity of $\in$. Direct enumeration (\prg{diagrams.py}) and an independent rank-ordered realization check (\prg{audit.py}) confirm that there are exactly $35$ admissible $3$-point diagrams on $(x,a,b)$ and $715$ admissible $4$-point diagrams on $(x,a,b,c)$. Every quantifier-free matrix $M$ on $(x,a,b,c)$ determines a subset (bitmask) $M \subseteq \{0,\dots,714\}$.
+
+For any actual sets $x,a,b \in V$, let $D(x,a,b)$ be the set of $4$-point diagrams realized by $(x,a,b,c)$ as $c$ ranges over the \emph{full universe} $V$. It always contains the set $\mathrm{fixed}_3(x,a,b)$ consisting of: (i) $c \in \{x,a,b\}$, and (ii) all $c \notin \{x,a,b\} \cup x \cup a \cup b$ containing any consistent subset of $\{x,a,b\}$ (realized using a fresh high-rank marker). All remaining diagrams arise from $c \in x \cup a \cup b$. Hence $V \models \forall c\,M(x,a,b,c)$ iff $D(x,a,b) \subseteq M$, and $V \models \exists c\,M(x,a,b,c)$ iff $D(x,a,b) \cap M \neq \varnothing$.
+
+For any hereditarily finite $x,a$, let $H = \TC(\{x,a\})$. We can also compute the exact family of inclusion-minimal sets $D(x,a,b)$ and the exact union $\bigcup_{b \in V} D(x,a,b)$ (\prg{exact\_pair} in \prg{diagrams.py}): if $b \in H$ we compute $D(x,a,b)$ directly; if $b \notin H$, its intersection $B = b \cap H$ fixes all relations with $c \in H$, while any member $c \in b \setminus H$ can only vary in the four colours recording whether $x \in c$ and $a \in c$. For inclusion-minimal $D(x,a,b)$, take $b = B$ if $B \notin H$, and otherwise adjoin a single marked exterior element of each realizable colour; for the union, adjoin one representative of every colour simultaneously.
+
+\subsection{Exact reductions for \texorpdfstring{$EEA / AAE$}{EEA / AAE} and \texorpdfstring{$EAA / AEE$}{EAA / AEE}}\label{sec:three-onechange}
+
+\begin{lemma}[$EEA / AAE$ minimization and ordinal stabilization]\label{lem:eea}
+Let $S = \TC(\{x\})$ for a hereditarily finite set $x$.
+\begin{enumerate}
+\item Every inclusion-minimal set $D(x,a,b)$ ($a,b \in V$) is realized either with $a \in S$, $b \in S$, $a = b$, or with distinct $a,b \notin S$ having at most two exterior elements $u \in (a \cup b) \setminus (S \cup \{a,b\})$ added with private equal-rank high markers, such that the directed membership graph on $\{a,b\}$ and these exterior elements is acyclic.
+\item For all finite ordinals $m \ge 3$, the family of inclusion-minimal sets $\{D(m,a,b) : a,b \in V\}_{\min}$ is independent of $m$. Consequently, every $EEA$ (and dually $AAE$) formula has the same truth value on all finite ordinals $m \ge 3$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (1), when $a,b \notin S$ are distinct, record $A = a \cap S$, $B = b \cap S$, and the relation between $a$ and $b$. Any member $u \in (a \cup b) \setminus (S \cup \{a,b\})$ contributes a colour recording $x \in u$ and its relations with $a,b$. To prevent $a$ (respectively $b$) from collapsing into $S$ when $b \notin a$ and $A \in S$ (respectively $a \notin b$ and $B \in S$), we need at most one exterior member of $a$ (respectively $b$); and if $a,b$ are incomparable with $A=B$, we need at most one element distinguishing them. Selecting at most two exterior colours satisfying these constraints can only shrink $D(x,a,b)$. Conversely, whenever the directed membership graph on $\{a,b\}$ together with the selected exterior points is acyclic (excluding single-point cycles, $3$-cycles such as $a \in b \in u \in a$, and $4$-cycles such as $a \in u \in b \in v \in a$; the admissibility filter on $4$-point diagrams already excludes $1$- and $3$-cycles, while \prg{outside\_pair} explicitly excludes the $4$-cycle), every selected pattern is realized in topological order outside $S$ by giving each exterior point $u$ its own equal-rank high marker (so $a,b$ never accidentally merge, and taking a marker itself as $c$ lies in $\mathrm{fixed}_3$).
+
+For (2), view $m$ as $m$ linearly ordered positions $0 < 1 < \dots < m-1$. Given a minimal witness $(a,b)$ on $m > 5$, retain the at most five positions needed to preserve: (i) any position equal to $a$ or $b$; (ii) for each exterior parameter whose elements lie wholly in $m$, one non-member preceding a member (certifying it is not an ordinal); and (iii) if $a,b$ are distinguished only by elements of $m$, one distinguishing position. Deleting remaining positions and re-indexing to $5$ cannot introduce new $c$-diagrams (any single $c$ sees only its order against the retained positions and its membership in $a,b$, already present in $m$). Conversely, for any $m \ge 3$, there is an unoccupied position $i \in m \setminus \{a,b\}$; duplicating $i$ adjacent to itself with the same membership in $a,b$ passes from $m$ to $m+1$ without enlarging $D$. Moreover, \prg{circuits.py} verifies directly that the minimal families for $m = 3,4,5,6$ are identical, completing the proof for all $m \ge 3$.
+\end{proof}
+
+\begin{lemma}[$EAA / AEE$ minimization and downward ordinal monotonicity]\label{lem:eaa}
+Let $S = \TC(\{x\})$ for a hereditarily finite set $x$.
+\begin{enumerate}
+\item Every inclusion-minimal union $\bigcup_{b \in V} D(x,a,b)$ is realized by either $a = A \subseteq S$ (when $A \notin S$), or $a = A \in S$, or $a = A \cup \{u\}$ where $u$ represents an $\in$-minimal element of $a \setminus S$ realized as $U = u \cap S$ (if $U \notin S$) or $U \cup \{t\}$ with a marker $t$ coloured by whether $x \in t$ (if $U \in S$).
+\item For every $EAA$ formula $G$ and every finite ordinal $m \ge 3$, $V \models G(m) \implies V \models G(m-1)$. Hence no $EAA$ formula uniquely names $m \ge 3$ and no $AEE$ formula uniquely names any $m \ge 2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (1), replacing $a$ by the representative above only shrinks the set of pairs $(b,c)$ realizable from $a$: pairs among $\{x,a\} \cup (x \cup a)$ are copied from the original $a$; pairs of exterior points freely realize all compatible incidences via high markers; and if one exterior point belongs to another point, it lies in $S$ or is represented by the marker $t$ matching the corresponding exterior member of the $\in$-minimal $u \in a \setminus S$ (minimality of $u$ implies $t \notin a$ and $a \notin t$).
+
+For (2), on $m \ge 3$, preserving either $a$ (if $a \in m$) or a single pair of positions witnessing that $a$ (or $u$) is not an initial segment requires at most $2$ positions, so at least one position in $m$ can be deleted to pass to $m-1$ without enlarging $\bigcup_b D$. Thus $G(m) \implies G(m-1)$ for all $m \ge 3$, eliminating $EAA$ for $m \ge 3$ and (by contraposition on $\neg G$) $AEE$ for all $m \ge 2$ (if $G(m)$ is false while $G(m+1)$ is true, then $G(m+1) \implies G(m)$, contradiction).
+\end{proof}
+
+By Lemmas~\ref{lem:eea} and~\ref{lem:eaa}, among all one-change three-quantifier prefixes, only $m = 2$ remains for $EEA$, $AAE$, and $EAA$, tested against the competitors in $V_4 \setminus \{2\}$. As an independent sanity audit, \prg{audit.py} explicitly constructs concrete sets in $V$ realizing all $6{,}321$ minimal $EEA$ rows and all $685$ minimal $EAA$ rows across $V_4$, and verifies exact agreement on $322$ concrete $(x,a)$ parameter pairs.
+
+\subsection{Sound sandwich bounds for nested alternation (\texorpdfstring{$EAE$}{EAE} and \texorpdfstring{$AEA$}{AEA})}\label{sec:three-eae}
+Fix a quantifier-free matrix $M$ on $(x,a,b,c)$ and write $G_M(x) \equiv \exists a\,\forall b\,\exists c\,M(x,a,b,c)$. Fixing $(x,a)$ imposes the conjunction of hitting conditions $D(x,a,b) \cap M \neq \varnothing$ over all $b \in V$, and quantifying over $a$ yields a disjunction of such conjunctions. Rather than truncating quantifiers to a finite model, we construct sound lower and upper monotone Boolean predicates over the full universe $V$:
+\[
+ L_M(x) \;\Longrightarrow\; G_M(x) \;\Longrightarrow\; U_M(x).
+\]
+Every hitting clause in $U_M(x)$ corresponds to a superset of $D(x,a,b)$ for some guaranteed $b \in V$, whereas every disjunct of $L_M(x)$ corresponds to an explicit witness $a \in V$ whose full family $\{D(x,a,b) : b \in V\}$ is dominated by the listed clauses.
+
+\begin{lemma}[Soundness of the necessary bound $U_M(x)$ and uniform ordinal necessity]\label{lem:upper-eae}
+Let $x$ be a hereditarily finite set with $S = \TC(\{x\})$.
+\begin{enumerate}
+\item Define $U_M(x)$ (\prg{sandwich.py:upper}) as the disjunction over all $A \subseteq S$ of the exact condition for $a = A$ (\prg{exact\_pair}) together with, for every nonempty ordered tuple $\vec{\kappa}$ of distinct exterior colours drawn from $\{\mathrm{INC},\mathrm{IN}\}$ (recording $x \notin y$ vs $x \in y$), the conjunction \prg{extbar}$(x,A,\vec{\kappa})$ requiring $M$ to intersect the following four families of $4$-point diagram supersets:
+  \begin{enumerate}
+  \item \emph{Named $b \in S$ and $b = a$:} $\mathrm{fixed}_3$, all $c \in S$, and all exterior $c \in a \setminus S$ of each colour in $\vec{\kappa}$ (allowing $b \in c$ or $b,c$ incomparable when $b \in S \setminus \{x\}$, forcing consistency with the colour when $b = x$, and forcing $c \in b$ when $b = a$).
+  \item \emph{Minimum-rank exterior members:} for each colour $\kappa$ present in $\vec{\kappa}$, taking $b$ to be a minimum-rank element of $\{y \in a \setminus S : \operatorname{col}(y) = \kappa\}$, allow $c \in S \setminus \{x\}$ to be either in $b$ or incomparable to $b$, allow an exterior $c \in a \setminus S$ to satisfy $c \in b$ \emph{only} if its colour strictly precedes $\kappa$ in $\vec{\kappa}$, and allow $c \in b \setminus (S \cup a)$ to be incomparable to $a$ (never containing $a$, by Foundation) with either relation to $x$.
+  \item \emph{Marked colour-class unions:} partition $(x \cup a) \setminus \{x,a\}$ into colour classes according to relations with $(x,a)$ (including each exterior colour in $\vec{\kappa}$). For any selection of whole colour classes and any choice of whether $x \in b$ and $a \in b$: if $a \in b$, take $b$ directly (then $b \notin S \cup a$ and no colour-class element can contain $b$); if $a \notin b$, adjoin a fresh high-rank marker to $b$ of any $(x,a)$-colour.
+  \item \emph{Unmarked colour-class unions:} when $a \notin b$, whenever the exact union of the selected colour classes (plus $x$ if chosen) is guaranteed to lie outside $S$ and to differ from $a$, take the union of diagram masks over all consistent relations between $b$ and $a$ ($b \notin a$, or $b \in a$ when $b$'s $x$-colour lies in an unselected exterior colour) while allowing any unselected exterior element $c \in a \setminus S$ to satisfy $b \in c$ or to be incomparable to $b$.
+  \end{enumerate}
+  Then $V \models G_M(x)$ implies $U_M(x)$.
+\item If $x$ is a finite ordinal $m \ge 2$ and $V \models G_M(m)$, then $M$ must satisfy the single uniform clause $\mathrm{check}_M$ requiring $M$ to contain at least one $4$-point diagram with $b \notin a$ and $c \in b \implies (c \in a \wedge x \notin c)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (1), fix any actual witness $a \in V$ of $\forall b\,\exists c\,M(x,a,b,c)$. If $a \subseteq S$, then \prg{exact\_pair} is exact. Otherwise $a \setminus S$ is nonempty; set $A = a \cap S$ and order the nonempty exterior colours in $a \setminus S$ by the minimum rank attained in each colour class (breaking ties arbitrarily) to form $\vec{\kappa}$. Every $b$ in (a)--(d) exists in $V$ (using Foundation for minimum-rank members in (b), and union/markers in (c)--(d)). In (b), if $c \in a \setminus S$ has a colour appearing at or after $\kappa$ in $\vec{\kappa}$, then $\rank(c) \ge \rank(b)$, so $c \notin b$; and if $c \in b \in a$, Foundation forbids $a \in c$. In (d), taking the union of masks over all consistent possibilities for $b \in a$ and $b \in c$ only enlarges the allowed diagram set, making the hitting condition strictly weaker. Hence every clause of \prg{extbar}$(x,A,\vec{\kappa})$ is intersected by $M$.
+
+For (2), given any $a \in V$, set $T = \{t \in a : x \notin t,\, t \neq x\}$. If $T \neq x$, take $b = T$; then $b \notin a$ (otherwise $T \in a$ with $x \notin T$ and $T \neq x$ would give $T \in T$, contradicting Foundation). If $T = x$, take $b = \{1\} \subseteq x = T$; since $x = m \ge 2$, $b$ is a non-ordinal subset of $x$, so $b \notin x = T$, and since $x \notin b$ and $b \neq x$ we again have $b \notin a$. In both cases every $c \in b$ lies in $T \subseteq a$ with $x \notin c$, so $D(m,a,b)$ is contained in the clause $\mathrm{check}_M$.
+\end{proof}
+
+\begin{lemma}[Soundness of the sufficient bound $L_M(x)$]\label{lem:lower-eae}
+Let $x$ be a hereditarily finite set with $S = \TC(\{x\})$.
+\begin{enumerate}
+\item \emph{Finite witnesses:} For any finite $a \in V$ drawn from $\cP(S)$ or from $\{0,x,S,\{x\},1,\{0,x\}\}$ united with subsets of $\{\{x\},\{0,x\},\{1\}\}$, satisfaction of \prg{exact\_pair}$(x,a)$ implies $V \models \forall b\,\exists c\,M(x,a,b,c)$.
+\item \emph{Infinite tower witnesses (\prg{sandwich.py:towers}):} For any $A, B \subseteq S$ (in \prg{three.py}, $A \in \{0,x,S,\{x\},1,\{0,x\}\}$ and $B \in \{0,x,S,\{x\}\}$), pick a marker $t = \{\delta\}$ with $\rank(\delta) > \rank(S)$ and $x \notin \delta$, and define the tower
+\[
+ a = A \cup \{u_i : i \in \omega\}, \qquad u_0 = B \cup \{t\}, \qquad u_{i+1} = B \cup \{u_i\}.
+\]
+If $M$ meets the clauses of \prg{towers}$(x,A,[B])$---testing $b \in S$, $b = a$, both cases of $b = u_i$ ($i = 0$ with $c = t \notin S \cup a$ vs $i > 0$ with $c = u_{i-1} \in a$, together with $S$, the successor $u_{i+1}$, and an unrelated chain element $u_{i+2}$), and every exterior $b \notin S \cup a \cup \{a\}$ by choosing one representative $c$ of each colour of $(x \cup a)\setminus\{x,a\}$ that does not contain $b$---then $V \models \forall b\,\exists c\,M(x,a,b,c)$.
+\item \emph{Uniform witnesses (\prg{sandwich.py:standard}):} Let $\mathrm{common}_M$ be the disjunction of the three witness certificates for $a = V_\omega$ (hereditarily finite sets) and $a = \{d\}$ with $d \in \{\{x,\{x\}\}, \{\{x\}\}\}$. If $\mathrm{common}_M$ holds, then $V \models G_M(m)$ for \emph{every} finite ordinal $m \ge 2$.
+\end{enumerate}
+Consequently, letting $L_M(x)$ (\prg{three.py:witnesses}) be the disjunction over (1) and (2), both $L_M(x) \implies G_M(x)$ and (for $x = m \ge 2$) $\mathrm{common}_M \implies G_M(m)$ hold over $V$.
+\end{lemma}
+
+\begin{proof}
+Part (1) follows directly from the exactness of \prg{exact\_pair}. For (2), $b \in S$ and $b = a$ have their exact $c$-profiles listed. For $b = u_0$, the elements of $u_0$ are $B \cup \{t\}$, where $t \notin S \cup a$ and $x \notin t$, while $u_0 \in u_1 \in a$ and $u_2 \in a$ is incomparable to $u_0$; for $b = u_{i+1}$ ($i \ge 0$), the elements of $u_{i+1}$ are $B \cup \{u_i\}$ with $u_i \in a$ of $x$-colour $(x \in B)$, while $u_{i+1} \in u_{i+2} \in a$ and $u_{i+3} \in a$ is incomparable to $u_{i+1}$. Both rows are required in \prg{towers}. Finally, if $b \notin S \cup a \cup \{a\}$, then $b$ belongs to no element of $S$, and at most one $u_i$ can satisfy $b \in u_i$ (indeed none, since $u_i \subseteq S \cup \{t, u_{i-1}\}$ and $b \neq t$ is handled by noting that even if $b = t$, only $u_0$ contains $t$, leaving infinitely many $u_i$ with $b \notin u_i$). Hence every colour of $(x \cup a) \setminus \{x,a\}$ has a representative $c$ with $b \notin c$, which is either in $b$ or incomparable to $b$; requiring $M$ to intersect the resulting shrunken diagram set for every subset of chosen colours guarantees $D(x,a,b) \cap M \neq \varnothing$.
+
+For (3), when $a = V_\omega$ and $x = m \ge 2$: if $b \in V_\omega$, taking a high-rank $c \in V_\omega$ containing $b$ (and containing $x$ iff $b = x$) realizes the listed diagram; if $b \notin V_\omega$, then $b$ cannot be a subset of $x \cup \{x\} \subseteq V_\omega$, so $b$ has some member $c \notin x \cup \{x\}$, and testing all compatible $(x,a)$-relations of such $c$ covers $D(m,V_\omega,b)$. When $a = \{d\}$ with $d = \{x,\{x\}\}$ (so $x \in d$) or $d = \{\{x\}\}$ (so $x \notin d$): if $b = d$, then $c = \{x\} \in d$ satisfies $x \in c \notin a$; if $b \neq d$, then $c = d \in a$ has some relation to $b$, and requiring all four possible $(b,d)$-relations covers $D(m,a,b)$.
+\end{proof}
+
+\begin{lemma}[Ordinal tail reduction at $m \ge 6$]\label{lem:eae-tail}
+For every finite ordinal $m \ge 6$ and every quantifier-free matrix $M$,
+\[
+ G_M(m) \implies U_M(6) \qquad \text{and} \qquad L_M(6) \implies G_M(m).
+\]
+\end{lemma}
+
+\begin{proof}
+\emph{Necessary direction ($G_M(m) \Rightarrow U_M(6)$).}
+Fix $a \in V$ witnessing $G_M(m)$, with $S = m \cup \{m\}$. Select $6$ order-preserving positions from $m$ and re-index them to $6$: if $a \notin S$, colour each $i < m$ by $\mathbf{1}_{i \in a}$, retain the first and last element of each nonempty colour (at most $4$ positions), and pad arbitrarily to $6$; if $a \in S$, retain $a$ (if $a < m$) together with the first and last element of each nonempty gap on either side of $a$ (at most $5$ positions), and pad to $6$.
+
+When $a \not\subseteq S$, keep the same bit $x \in a$ and the same ordered exterior colour tuple $\vec{\kappa}$. For every retained $b \in S_6$, every position colour present below (respectively above) $b$ in $m$ still has a retained representative below (respectively above) its image in $6$, preserving all clauses of type (a) in Lemma~\ref{lem:upper-eae}. Clauses of type (b) depend only on $\vec{\kappa}$ and on colour existence. For clauses of types (c) and (d), keeping the first and last position of each colour guarantees that a pure-position union is not an initial segment iff some unselected position precedes a selected position---which is preserved by the retained endpoints; hence every clause of \prg{extbar} on $6$ follows from the corresponding witness on $m$. When $a \subseteq S$, let $H_6 = S_6 \cup \{a_6\}$; for $b \in H_6$ endpoint retention preserves all $c$-diagrams, while for $b \notin H_6$, pulling $b \cap H_6$ back to $m$ by assigning each deleted position the membership of a retained position of the same colour (and preserving exterior-member colours via high markers) yields a set $b^* \notin H_m$ (as any element of $H_m$ restricts to an element of $H_6$) with no extra $c$-diagrams. Thus $U_M(6)$ holds.
+
+\emph{Sufficient direction ($L_M(6) \Rightarrow G_M(m)$).}
+By Lemma~\ref{lem:lower-eae}, $L_M(6)$ supplies an explicit witness $a$ for $x = 6$; it suffices to show that every witness family in $L_M(x)$ transfers upward from $x = m \ge 6$ to $x' = m+1$ (i.e.\ $\exists a'\,\forall b'\,\exists b\,D(x,a,b) \subseteq D(x',a',b')$).
+
+\emph{Case 1: Finite witnesses.} For $a \subseteq S$, since $m \ge 6$, at least one colour class of $m$ (or one side of $a$ when $a \in m$) contains at least two elements; duplicate a position $j$ in that class adjacent to itself (never duplicating $a$). Any $b'$ in the new transitive closure $H'$ preserves all old $c$-diagrams via the collapsing map; any $b' \notin H'$ classifies each colour class (or side) as wholly included, wholly excluded, or partially included, and is pulled back to a set $b$ on $m$ with the same classification (realizing partial inclusion by selecting a later element and omitting an earlier one, preventing collapse to an ordinal or to $a$). For finite witnesses with exterior elements from $\{\{x\},\{0,x\},\{1\}\}$, fix $0,1$ and duplicate inside the uniform block $\{2,\dots,m-1\}$ (each auxiliary set contains either all or none of this block), and the identical argument applies.
+
+\emph{Case 2: Arbitrary tower witnesses $a = A \cup \{u_i : i \in \omega\}$ with $u_0 = B \cup \{t\}$, $u_{i+1} = B \cup \{u_i\}$, for any $A, B \subseteq S$.}
+Colour each position $i < m$ by $\chi(i) = (\mathbf{1}_{i \in A}, \mathbf{1}_{i \in B}) \in \{0,1\}^2$. Since there are only $4$ colours and $m \ge 6$, by the pigeonhole principle there exist $j < k < m$ with $\chi(j) = \chi(k)$. Let $f : S' \to S$ ($S' = (m+1) \cup \{m+1\}$) be the order-preserving surjection duplicating position $j$ (so $f(j) = f(j+1) = j$ and $f(x') = x$), and set $A' = f^{-1}(A)$, $B' = f^{-1}(B)$. Choose a fresh high marker $t' = \{\delta'\}$ disjoint from $S'$ matching the $(x \in c)$-colour of $t = \{\delta\}$, form the primed tower $u'_0 = B' \cup \{t'\}$, $u'_{i+1} = B' \cup \{u'_i\}$, $a' = A' \cup \{u'_i : i \in \omega\}$, and extend $f$ by mapping $a', t', u'_i \mapsto a, t, u_i$. Set $R = S \cup \{a\} \cup \{u_i : i \in \omega\}$ and $R' = S' \cup \{a'\} \cup \{u'_i : i \in \omega\}$. Given any $b' \in V$:
+\begin{itemize}
+\item If $b' \in R' \cup \{t'\}$, take $b = f(b')$. Any $c \in R \cup \{t\}$ lifts to a preimage in $f^{-1}(c)$ (taking $c' = b'$ if $c = b$), preserving all order and incidence relations since both copies $j, j+1$ share the colour of $j$; if $b = t$, $\delta \in t$ lifts to $\delta' \in t'$; exterior $c$-diagrams lie in $\mathrm{fixed}_3$.
+\item If $b' \notin R' \cup \{t'\}$ and $b'$ treats $j, j+1$ alike ($j \in b' \iff j+1 \in b'$), put $C = f[b' \cap R']$. If $b' \subseteq R'$, set $b = C$: then $b \neq t$ (since $\delta \in t \setminus R$), $b \neq u_0$ (since $t \in u_0 \setminus R$), and for every $z \in S \cup \{a\} \cup \{u_i : i \ge 1\}$ we have $f^{-1}(z \cap R) = z'$, so $C = z$ would force $b' = z' \in R'$, impossible; hence $b \notin R \cup \{t\}$. If $b' \setminus R' \neq \varnothing$, pick one $c' \in b' \setminus R'$ and set $b = C \cup \{d\}$ where $d$ is a fresh high-rank set matching $c'$ on the two bits $(x' \in c', a' \in c')$ (since $c' \notin R'$, $c' \notin x' \cup a' \cup \{x',a'\}$). In both subcases every diagram in $D(x,a,b)$ lifts into $D(x',a',b')$.
+\item If $b' \notin R' \cup \{t'\}$ and $b'$ separates $j$ and $j+1$, set $b = (f[b' \cap R'] \setminus \{j\}) \cup \{k\}$. Because $j < k$ with $j \notin b$ and $k \in b$, $b$ is not an ordinal in $S$; because $\chi(j) = \chi(k)$, $a$ and every $u_i$ treat $j,k$ alike, so $b \notin \{a\} \cup \{u_i\}$; and because $k \in b \cap S$, $b \neq t$. Thus $b \notin R \cup \{t\}$, with $x \in b \iff x' \in b'$ and $a \in b \iff a' \in b'$. For $c = j$ (outside $b$), lift $c$ to whichever of $\{j,j+1\}$ lies outside $b'$; for $c = k$ (in $b$), lift $c$ to whichever of $\{j,j+1\}$ lies in $b'$. Since $\chi(j) = \chi(k)$, both lifts preserve all relations with $(x,a,b)$, and since the last move picks only one point $c$, the two choices need not agree simultaneously. All other $c \in (R \cup \{t\}) \setminus \{j,k\}$ lift to their unique preimages, and exterior diagrams lie in $\mathrm{fixed}_3$.
+\end{itemize}
+Thus $D(x,a,b) \subseteq D(x',a',b')$ in every case. As an independent sanity check, \prg{audit.py} explicitly verifies both directions of the step $6 \to 7$.
+\end{proof}
+
+\subsection{Boolean-circuit queries and count reconciliation}\label{sec:three-comp}
+For each $t \in \{2,3,4,5,6\}$, let $C_t = V_4 \setminus \{t\}$ be the finite competitor set used by \prg{three.py} (so $|C_t| = 15$ for $t \in \{2,3\}$, while $C_t = V_4$ of size $16$ is disjoint from the ordinal tail $\{6,7,\dots\}$ for $t \in \{4,5,6\}$). Notice that $C_t$ always contains at least one of $2$ or $3$. Writing an $AEA$ formula as $\neg G_M$ (where $G_M$ must fail at the target and hold at all competitors, in particular at $2$ or $3$), Lemmas~\ref{lem:upper-eae}--\ref{lem:eae-tail} yield the necessary isolation conditions
+\begin{align*}
+ \mathrm{EAE}_t\ (\text{budget } 42):&\qquad U_M(t) \;\wedge\; \mathrm{check}_M \;\wedge\; \neg\mathrm{common}_M \;\wedge\; \bigwedge_{y \in C_t} \neg L_M(y), \\
+ \mathrm{AEA}_t\ (\text{budget } 39):&\qquad \mathrm{check}_M \;\wedge\; \neg\mathrm{common}_M \;\wedge\; \neg L_M(t) \;\wedge\; \bigwedge_{y \in C_t} U_M(y),
+\end{align*}
+with $t = 6$ covering every finite ordinal $m \ge 6$ by Lemma~\ref{lem:eae-tail}. An empty survivor set across all ten queries therefore certifies complete exclusion of $EAE$ and $AEA$.
+
+The generator \prg{matrix.cpp} enumerates Boolean matrices over the $715$ atomic diagrams bottom-up by length, deduplicating semantically identical bitmasks and retaining only a shortest representative (starting from the $18$ nontrivial atoms at length $3$). Matrices of length $> 36$ cannot participate in further conjunctions within budget $42$ and are streamed directly into the query circuits without storage; there are exactly $1{,}636{,}416$ stored non-constant $4$-variable matrices up to length $36$ (including $1{,}048{,}791$ of minimum length $36$), plus $4{,}004$ on $3$ variables and $14$ on $2$ variables up to length $30$. For $EAE/AEA$, separate factor libraries on $2$, $3$, and $4$ variables enforce the exact scope factorization \eqref{eq:eae-scope}.
+
+Queries are compiled by \prg{circuits.py} into monotone AND/OR circuits over the $715$ diagram bits and evaluated $64$ matrices at a time via bitwise $64 \times 64$ transposition in \prg{matrix.cpp}, then independently cross-checked by a separate short-circuit scalar evaluator \prg{matrix\_audit.cpp} (using a transposed word layout and no shared code). Table~\ref{tab:three} records the verified counts: every query returns $0$ survivors.
+
+\begin{table}[ht]
+\centering
+\caption{Exhaustive three-quantifier ($q=3$) Boolean-circuit verification (\prg{results/Rayo-optimality/verification.txt}).}
+\label{tab:three}
+\renewcommand{\arraystretch}{1.15}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrlrrr@{}}
+\toprule
+Circuit file & Gates & Edges & Queries & Bit-parallel & Scalar audit & Surv. \\
+\midrule
+\prg{onechange.in} & $1{,}661$ & $30{,}976$ & $3$ (\prg{EEA2}, \prg{AAE2}, \prg{EAA2}) & $98{,}173{,}067$ & $134{,}154{,}991$ & $0$ \\
+\prg{nested.in} & $6{,}762$ & $209{,}060$ & $10$ (\prg{EAE2}--\prg{EAE6}, \prg{AEA2}--\prg{AEA6}) & $9{,}139{,}024$ & $9{,}139{,}024$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Reconciliation of the two counts in Table~\ref{tab:three}]\label{rem:counts}
+The difference between $134{,}154{,}991$ and $98{,}173{,}067$ in \prg{onechange.in} reflects two deliberately different streaming strategies over the same semantic space of matrices of length $\le 42$. From the $1{,}636{,}416$ stored non-constant matrices through length $36$ (of which $1{,}048{,}791$ have minimum length $36$), there are $25{,}586{,}149$ unordered pairs of stored factors forming length-$39$ conjunctions and $80{,}297{,}486$ unordered pairs forming length-$42$ conjunctions. The scalar auditor \prg{matrix\_audit.cpp} tests all stored matrices, all complements of the length-$36$ layer, both signs of every length-$39$ conjunction, and every length-$42$ conjunction without filtering, yielding
+\[
+ 1{,}636{,}416 + 1{,}048{,}791 + 2(25{,}586{,}149) + 80{,}297{,}486 = 134{,}154{,}991.
+\]
+The bit-parallel evaluator \prg{matrix.cpp} omits only trivially redundant matrices before calling \prg{test}: the $244{,}277$ length-$36$ matrices whose representatives are already negations of length-$33$ stored matrices (avoiding double negation), and every conjunction that is identically false or equal to one of its two factors ($7{,}060{,}804$ pairs at length $39$ together with their length-$42$ complements, and $21{,}616{,}039$ pairs at length $42$):
+\[
+ 134{,}154{,}991 - 244{,}277 - 2(7{,}060{,}804) - 21{,}616{,}039 = 98{,}173{,}067.
+\]
+In \prg{nested.in}, both programs iterate over the identical Cartesian loop of stored $(P,Q,R)$ factor combinations without skipping, producing the exact common count $9{,}139{,}024$.
+\end{remark}
+
+\section{Sparse Enumeration, Proof Replay, and Terminal Formalization (\texorpdfstring{$q \ge 4$}{q >= 4})}\label{sec:sparse}
+
+By Propositions~\ref{prop:461} and~\ref{prop:connect}, the only remaining formulas of length $\le 54$ lie in the ten connected triples $(q,k,r)$ with $4 \le q \le k \le 5$.
+
+\subsection{Block-tree normal form and minimality pruning}\label{sec:sparse-canon}
+In any formula with distinct bound variable names, commuting and reassociating conjunctions within each negation-free region and pulling existential quantifiers out of unrelated conjuncts decomposes the formula into a rooted tree of $r+1$ \emph{blocks}, each of the form
+\begin{equation}\label{eq:block}
+ B \;=\; \exists v_1 \cdots \exists v_s \Bigl(P \;\wedge\; \bigwedge_{i=1}^d \neg B_i\Bigr),
+\end{equation}
+where $P$ is a (possibly empty) conjunction of positive atoms and $s,d \ge 0$. This restructuring never duplicates atoms, quantifiers, or negations, and therefore preserves exact length \eqref{eq:cost}. Indexing $x$ as $0$ and bound variables $1,\dots,q$ in preorder, a block tree is encoded as a compact ASCII string (for example, \prg{1:1@0/02:2@33@0/11:2@44@1} encodes $\exists a(a\in x \wedge \neg\exists b\,c(b\in c \wedge c\in x \wedge \neg\exists d(b\in d \wedge d\in a)))$, where \prg{@} denotes $\in$).
+
+Assuming $\varphi$ is a shortest counterexample naming some $m \ge 2$, the following seven sound rules prune the block-tree search space:
+\begin{enumerate}
+\item \emph{Block and atom hygiene:} Every leaf block contains at least one atom; no non-root block has $s=0$, empty $P$, and $d=1$ (adjacent double negation); no self-loops, duplicate atoms within a block, or vacuous quantifiers occur; equality endpoints are ordered; and if an equality in block $B$ involves a variable bound in $B$, substituting the other endpoint throughout $B$ eliminates both the quantifier and the equality.
+\item \emph{Local variable symmetry:} Existential variables bound in the same block commute. Ordering them non-increasingly by their lexicographic per-block incidence vector (counts of equality, right-$\in$, and left-$\in$ occurrences per block in reverse block order) preserves at least one labeling of every equivalence class.
+\item \emph{Free-variable monotonicity:} If $x$ occurs only on the right-hand side of $\in$ and all occurrences have identical parity of negation depth, $\varphi$ is monotone or antitone in $x$ under inclusion, so $m+1$ or $m-1$ also satisfies $\varphi$.
+\item \emph{Right-only bound variables:} Let $v$ be bound in block $B$ and occur only on the right-hand side of $\in$ (never in $=$ or on the left of $\in$). Measure polarity relative to $B$ (even depth is positive). If $v$ has no positive occurrence, taking $v=0$ is optimal and replaces all $v$-atoms by $\bot$. If $v$ has only positive occurrences and all lie in $B$, taking $v$ to be the finite set of specified elements satisfies them all. If $v$ has a unique positive occurrence $u \in v$ and it lies in $B$ (with all other occurrences negative), then after choosing the remaining variables of $B$, any witnessing $v$ can be shrunk to $\{u\}$; replacing every negative $t \in v$ by $t = u$ and deleting $\exists v$ and $u \in v$ yields a strictly shorter equivalent formula.
+\item \emph{Single-occurrence bound variables:} If a bound variable $v$ appears in only one atom and its partner is bound in the same or an ancestor block, then unless the literal is a positive $v \in u$ (which depends on whether $u$ is nonempty), $v$ can enforce its most favourable truth value (choosing $v=u$, $v\neq u$, $v=\{u\}$, or $v=0$ as needed), reducing the atom to a constant.
+\item \emph{Ancestor-path consistency and redundancy:} A block $B$ affects truth only when all positive atoms on the root-to-$B$ path hold. Merging equality classes along this path, any $\in$-cycle makes $B$ identically false in context, and any atom in $B$ already implied by ancestor equalities or duplicating an ancestor $\in$-edge (after merging ancestor equalities) is redundant. (Crucially, equalities introduced in $B$ are never used to delete ancestor atoms.)
+\item \emph{Level stratification:} If the incidence multigraph admits a level assignment as in Lemma~\ref{lem:level} with $\ell(x) \le 2$, then $\varphi$ is excluded.
+\end{enumerate}
+
+\subsection{Dual independent enumeration}\label{sec:sparse-enum}
+Two independent C++17 generators enumerate all block-tree encodings surviving Rules 1--7:
+\begin{itemize}
+\item \prg{sparse.cpp} recursively enumerates ordered rooted scope trees, distributes the $q$ quantifiers and $k$ atoms across blocks, selects duplicate-free subsets of in-scope atoms per block, and filters by Rules 1--7. Its pre-filter counts are verified independently against the exact combinatorial recurrence \prg{raw\_count} in \prg{audit.py}.
+\item \prg{graph\_audit.cpp} starts from the opposite direction: it enumerates all labeled connected multigraphs on $q+1$ vertices with $k$ edges ($125$, $722$, and $1{,}296$ graphs for $(q,k)=(4,4),(4,5),(5,5)$ respectively), assigns balanced-parenthesis scope trees, places binders and directed/labeled edges into blocks, and re-implements all seven pruning rules with independent union-find and cycle-detection routines.
+\end{itemize}
+For every one of the ten triples $(q,k,r)$, the sorted outputs of \prg{sparse.cpp} and \prg{graph\_audit.cpp} match line for line, including multiplicity, yielding exactly $4{,}338{,}504$ surviving encodings out of $2{,}356{,}694{,}223$ normalized scope-tree assignments (Table~\ref{tab:sparse}).
+
+\subsection{Independent proof-certificate replay}\label{sec:sparse-replay}
+A search program \prg{reason.cpp} generates compact binary refutation certificates, while a completely separate standalone checker \prg{replay.cpp} (built on \prg{replay.hpp}) parses each block-tree string from scratch and verifies every inference without invoking the searcher. Search failure or budget exhaustion never excludes a formula; only a verified certificate does. Every accepted certificate establishes one of four sound refutations over the full universe $V$:
+\begin{enumerate}
+\item $\forall m \ge 2,\; V \models \neg\varphi(m)$;
+\item $\forall m \ge 2,\; V \models \varphi(m)$ (hence non-unique);
+\item for a cutoff $K \ge 3$, $V \models \neg\varphi(m)$ for each $m \in \{2,\dots,K-1\}$ and $\forall m \ge K,\; V \models \neg\varphi(m)$;
+\item $V \models \varphi(s_1)$ and $V \models \varphi(s_2)$ for two explicitly distinct sets $s_1 \neq s_2$ (drawn from finite ordinals or Ackermann-coded hereditarily finite sets $h_i = \{h_j : \text{bit } j \text{ of } i \text{ is } 1\}$, with explicit complete membership lists---never truncating quantifiers).
+\end{enumerate}
+
+The checker \prg{replay.hpp} verifies recursive proof trees alternating between proving a block true (supplying explicit valid witnesses for its locals, checking all positive atoms, and proving every negated child false) and proving a block false (introducing fresh arbitrary names for its locals, assuming all positive atoms and the falsity of all children, and deriving a contradiction or proving some child true). The world state tracks equality, disequality, membership, non-membership, inclusion, disjointness, ordinal flags, and exact finite membership lists, closing under congruence, acyclicity of $\in$, ordinal linearity and transitivity (including $u \in m \wedge u \neq m-1 \implies u \in m-1$ on tail cutoffs), inclusion/disjointness propagation, and exhaustion of complete finite lists. Allowed witnesses are: existing names; a Foundation-disjoint member of a known nonempty set; a transitive envelope containing all current names (or a limit $V_\lambda$ and a higher-rank member inside it); acyclically defined explicit finite sets; and high-rank marked sets with private tags $t_i = \{d_i\}$ (where $d_i$ are distinct equal-rank sets above all prior names). Allowed exhaustive splits are: equality or membership dichotomies; emptiness split (introducing an arbitrary member, or $0$ for an ordinal); finite-list membership exhaustion; deduction of $a=0$ from a false child $\exists u(u\in a)$ or $a \in \{0,1\}$ from a false leaf child $\exists u,v(u\in v\in a)$; and forced-implication extraction from a false child $\exists \bar{v}(P \wedge \neg C)$ whenever $P$ is already satisfied.
+
+Two built-in negative controls verify soundness end-to-end (\prg{verify.py}): (i) \prg{reason.cpp} leaves both working $55$-symbol definitions $\varphi_1$ and $\varphi_2$ unresolved; and (ii) a forged binary certificate attempting to derive a contradiction solely from $m$ being nonempty is rejected by \prg{replay.cpp}.
+
+\begin{table}[ht]
+\centering
+\caption{Complete accounting for the ten sparse triples $(q,k,r)$ of length $\le 54$ (\prg{results/Rayo-optimality/verification.txt}).}
+\label{tab:sparse}
+\renewcommand{\arraystretch}{1.15}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}cccrrrrr@{}}
+\toprule
+$q$ & $k$ & $r$ & Pre-filter & Pruned (dual match) & Replayed & Transport & Manual / Lean \\
+\midrule
+$4$ & $4$ & $1$ & $336{,}211$ & $46$ & $46$ & $0$ & $0$ \\
+$4$ & $4$ & $2$ & $5{,}371{,}232$ & $659$ & $659$ & $0$ & $0$ \\
+$4$ & $4$ & $3$ & $40{,}152{,}191$ & $5{,}149$ & $5{,}149$ & $0$ & $0$ \\
+$4$ & $4$ & $4$ & $173{,}677{,}999$ & $24{,}645$ & $24{,}643$ & $2$ & $0$ \\
+$4$ & $4$ & $5$ & $477{,}856{,}748$ & $75{,}959$ & $75{,}853$ & $106$ & $0$ \\
+$4$ & $5$ & $1$ & $2{,}772{,}308$ & $2{,}686$ & $2{,}686$ & $0$ & $0$ \\
+$4$ & $5$ & $2$ & $73{,}651{,}242$ & $188{,}464$ & $188{,}440$ & $0$ & $24$ \\
+$4$ & $5$ & $3$ & $838{,}455{,}697$ & $4{,}012{,}514$ & $4{,}012{,}431$ & $0$ & $83$ \\
+$5$ & $5$ & $1$ & $25{,}229{,}997$ & $783$ & $783$ & $0$ & $0$ \\
+$5$ & $5$ & $2$ & $719{,}190{,}598$ & $27{,}599$ & $27{,}599$ & $0$ & $0$ \\
+\midrule
+\multicolumn{3}{@{}l}{Total} & $2{,}356{,}694{,}223$ & $4{,}338{,}504$ & $4{,}338{,}289$ & $108$ & $107$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The \texorpdfstring{$215$}{215} terminal cases and Lean~4 verification}\label{sec:sparse-lean}
+Exactly $4{,}338{,}504 - 4{,}338{,}289 = 215$ encodings remain after certificate replay. They split cleanly into two sets, both matched verbatim against \prg{Manual.lean} by \prg{leanlink.py}:
+
+\begin{enumerate}
+\item \emph{Symbolic transport (\prg{M0}--\prg{M107}, $108$ formulas, all in $(4,4,4)$ and $(4,4,5)$).}
+Forty-eight formulas become monotone or antitone in $x$ after absorbing a single-degree leaf variable $v$ attached solely to $x$ via the total correspondence $\mathrm{Leaf}(s,a,b) \equiv (a \in s \iff b \in s+1)$, which holds both forward and backward whenever $s$ is a nonzero ordinal. The other $60$ formulas use $x$ only in a single equality $x = y$, while every other occurrence of $y$ is on the right-hand side of $v \in y$ with uniform overall polarity. Using the total correspondence
+\[
+ \mathrm{Grows}(s,a,b) \;\equiv\; \bigl((s = a \iff s+1 = b) \;\wedge\; a \subseteq b\bigr)
+\]
+(forward: send $s \mapsto s+1$, $s+1 \mapsto (s+1) \cup \{s+1\}$, and every other $a$ to itself; backward: send $s+1 \mapsto s$ and every other $b$ to $0$), Lemma~\ref{lem:transfer} transfers truth from $m$ to $m+1$ (positive polarity) or to $m-1$ (negative polarity).
+
+\item \emph{Direct set-theoretic proofs (\prg{L0}--\prg{L23} of length $49$ in $(4,5,2)$ and \prg{B0}--\prg{B82} of length $52$ in $(4,5,3)$, $107$ formulas).}
+For every finite ordinal $m \ge 2$, each formula is proved either uniformly true or uniformly false over all $m \ge 2$, organized into five families (Table~\ref{tab:manual-families}; full proofs in \prg{MANUAL.md} and \prg{Manual.lean}). Notably, the first family requires \emph{infinite} successor orbits $\{u_n : n \in \omega\}$ because no nonempty finite well-founded set $a \neq \varnothing$ can satisfy $\forall b\in a\,\exists c\in a\,(b\in c)$---explaining why finite-witness search leaves them unresolved.
+\end{enumerate}
+
+\begin{table}[ht]
+\centering
+\caption{Classification of the $107$ final sparse formulas (\prg{L0}--\prg{L23}, \prg{B0}--\prg{B82}) verified in \prg{Manual.lean}. For \prg{B0}--\prg{B28}, truth values refer to the inner formula after stripping the outermost negation.}
+\label{tab:manual-families}
+\renewcommand{\arraystretch}{1.16}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.45in}>{\raggedright\arraybackslash}p{1.62in}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Proof family & Formula IDs (count) & Set-theoretic argument (uniform for all $m \ge 2$) \\
+\midrule
+Infinite successor orbits & \prg{L0--L2, L4, L11; B0--B3, B11, B43--B46, B81--B82} ($16$) & Range $a=\{u_n : n\in\omega\}$ of $u_{n+1}=\{u_n\}$, $\{0,u_n\}$, or $\{x,u_n\}$ yields an infinite ascending $\in$-chain (true). \\
+Rank, equality, and $\in$-cycles & \prg{L3, L5--L9, L12, L14--L17, L23; B5--B8, B12--B16} ($21$) & Least-rank element, $m-2 \in m-1 \in m$ (\prg{L23}), or forced $a\in a$ / $d\in a\in d$ via Foundation (false). \\
+Explicit small witnesses & \prg{L10, L13, L18--L22; B4, B9--B10, B17--B32, B36, B39, B41} ($29$) & Explicit small sets from $u=\{x\}, v=\{x,u\}, W=\{u,v\}$, $x\cup\{x\}$ (\prg{B29}), or disjoint $t_i=\{\{x\}\}, \{\{x,0\}\}$ (true). \\
+Self-instantiated universals & \prg{B33--B35, B37--B38, B40, B42, B54--B56} ($10$) & Instantiating the universal variable at $\{a\}$ or $\{x\}$ produces a chain whose intermediate element violates the same universal (false). \\
+Singleton chains and dichotomy cycles & \prg{B47--B53} ($7$, true); \prg{B57--B80} ($24$, false) & Pure singleton chains $\{x\},\{\{x\}\},\{\{\{x\}\}\}$ satisfy \prg{B47--B53}; testing $c=0$ and $c=Y$ forces $a\in b \in a$ in \prg{B57--B80}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+In \prg{Manual.lean}, the ambient set-theoretic axioms are encapsulated as an explicit typeclass \prg{Rayo55.Frame S} providing membership $\in_v$, empty set \prg{zero}, insertion \prg{add}, countable sequence range \prg{range}, Extensionality, and \prg{WellFounded mem}. All $216$ top-level declarations (\prg{literal\_upper}, \prg{L0}--\prg{L23}, \prg{B0}--\prg{B82}, and \prg{M0}--\prg{M107}) compile under \prg{lean -DwarningAsError=true} (Lean~4.36.0) and depend solely on \prg{propext}, \prg{Classical.choice}, and \prg{Quot.sound}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:threshold}]
+Proposition~\ref{prop:zero-one}(2) gives $\Rayo(n) \ge 2$ for all $n \ge 30$, and Proposition~\ref{prop:upper55} gives $\Rayo(55) \ge 3$. Conversely, suppose a formula of length at most $54$ uniquely names some finite ordinal $m \ge 2$, and choose one of minimum length. Propositions~\ref{prop:two}, \ref{prop:461}, and~\ref{prop:connect}(2) restrict the counterexample either to $q=3$ (excluded by Section~\ref{sec:three}) or to one of the ten connected triples in Table~\ref{tab:sparse}. Every one of the $4{,}338{,}504$ dual-verified canonical encodings in these ten triples is accounted for with exact multiplicity: $4{,}338{,}289$ by independently replayed certificates, $108$ by symbolic transport (\prg{M0}--\prg{M107}), and $107$ by direct proofs (\prg{L0}--\prg{L23}, \prg{B0}--\prg{B82}), all $215$ terminal cases verified in Lean~4.36.0. (Section~\ref{sec:lean} gives an independent end-to-end formal proof in Lean~4 as \prg{Rayo.global\_threshold} and \prg{Rayo.global\_plateau}.) Hence no finite ordinal $m \ge 2$ can be uniquely named in at most $54$ symbols, so $\Rayo(n) = 2$ for $30 \le n \le 54$ and $\min\{n : \Rayo(n) \ge 3\} = 55$.
+\end{proof}
+
+\section{Exact Evaluation at the Boundary: Proof of \texorpdfstring{$\Rayo(55) = 3$}{Rayo(55) = 3}}\label{sec:boundary}
+
+We now turn to Theorem~\ref{thm:boundary}: excluding all formulas of length \emph{exactly} $55$ that uniquely name any finite ordinal $m \ge 3$. Assume toward a contradiction that such a formula $\varphi(x)$ exists. By Theorem~\ref{thm:threshold}, no formula of length $\le 54$ uniquely names any $m \ge 2$ (and in particular no $m \ge 3$), so $\varphi$ is automatically a \emph{minimal} counterexample naming $m \ge 3$. Consequently, every minimality pruning rule from Sections~\ref{sec:analytic} and~\ref{sec:sparse-canon} remains valid for $\varphi$.
+
+\subsection{Reduction to \texorpdfstring{$(4,6,2)$}{(4,6,2)} and \texorpdfstring{$(4,5,4)$}{(4,5,4)}}\label{sec:bdy-reduce}
+
+\begin{proposition}[Boundary parameter reduction]\label{prop:bdy-reduce}
+Any formula $\varphi \in \cL_{\mathrm{Rayo}}$ of length $55$ uniquely naming a finite ordinal $m \ge 3$ has a connected incidence multigraph $G(\varphi)$ and satisfies $(q,k,r) \in \{(4,6,2),\,(4,5,4)\}$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:cost}, $L(\varphi) = 55$ gives
+\[
+ 6k + 4q + 3r = 58.
+\]
+Reducing modulo $3$ forces $q \equiv 1 \pmod 3$, so $q \in \{1, 4, 7, \dots\}$. The case $q = 1$ is excluded by Proposition~\ref{prop:two}. If $q \ge 7$, then $6k \le 58 - 28 = 30$ gives $k \le 5 < q$, so $G(\varphi)$ cannot be connected; by Proposition~\ref{prop:connect}(1), every component outside the component $C$ of $x$ has at least $2$ edges, leaving $C$ with at most $3$ edges, which is excluded just as in Proposition~\ref{prop:connect}(2).
+
+Thus $q = 4$, and $6k + 3r = 42$, i.e.\ $2k + r = 14$. If $G(\varphi)$ were disconnected, every other component would have at least $2$ bound variables, leaving $C$ with at most $2$ bound variables and hence excluded by Proposition~\ref{prop:two} and Lemma~\ref{lem:transfer}. Therefore $G(\varphi)$ is connected on $q+1 = 5$ vertices, requiring $k \ge 4$. Since $r = 14 - 2k \ge 0$ and $r = 0$ is excluded by Proposition~\ref{prop:uniform}, we have $k \in \{4,5,6\}$.
+
+Finally, if $k = 4$, then $G(\varphi)$ is a $4$-edge tree on $5$ vertices and admits a level assignment $\ell$ with minimum value $0$. If $\ell(x) \le 3$, then Lemma~\ref{lem:level}(2) excludes $m \ge 3$ (using $0 \in 1 \in 2 \in m$). If $\ell(x) = 4$, then $G(\varphi)$ is a purely descending path of length $4$ rooted at $x$, so $\varphi$ is monotone or antitone in $x$, admitting $m+1$ or $m-1$. Hence $k \in \{5,6\}$, leaving precisely $(q,k,r) = (4,6,2)$ and $(4,5,4)$.
+\end{proof}
+
+\subsection{Dual enumeration and multi-stage refinement}\label{sec:bdy-pipeline}
+For both $(4,6,2)$ and $(4,5,4)$, \prg{sparse.cpp} and \prg{graph\_audit.cpp} (running batched comparison by scope tree and quantifier allocation to fit in memory) again agree verbatim on every pruned canonical encoding:
+\begin{itemize}
+\item $(4,6,2)$: $843{,}473{,}158$ raw $\to$ $1{,}772{,}413$ pruned (verified against $264{,}759{,}627$ graph-audit placements) $\to$ $162$ residual after parallel replay (\prg{parallel.cpp}) with the main certificate checker from Section~\ref{sec:sparse-replay}. As a positive boundary control, the script verifies that the original $6$-atom $55$-symbol formula $\varphi_1$ survives in this $162$-element residual.
+\item $(4,5,4)$: $5{,}382{,}952{,}873$ raw $\to$ $40{,}764{,}275$ pruned (verified against $663{,}052{,}063$ graph-audit placements) $\to$ $14{,}098$ residual after parallel replay. As a second positive boundary control, the depth-$2$ $5$-atom $55$-symbol formula $\varphi_2$ survives in this $14{,}098$-element residual.
+\end{itemize}
+
+Because the target here is restricted to $m \ge 3$, formulas satisfied by $0, 1, 2$, or any non-ordinal (including $\varphi_1$ and $\varphi_2$) are immediately excluded. The independent C++/Python refinement pipeline shrinks the two residuals through sound automated filters whose full soundness lemmas are given in Appendix~\ref{app:boundary}, together with one analytic duplication lemma for $EEEA$:
+
+\begin{lemma}[$EEEA$ element-duplication lemma]\label{lem:eeea}
+No $EEEA$ formula of length $55$ can uniquely name any finite ordinal $m \ge 4$, nor can it name $m = 3$ unless its three existential witnesses are a permutation of $\{0,1,2\}$.
+\end{lemma}
+
+\begin{proof}
+Fix three existential witnesses $a,b,c$ for $x = m \ge 3$. If $m$ contains an element $t \in m \setminus \{a,b,c\}$, let $D = \TC(\{m,a,b,c\})$ (which contains $t$) and choose a marker $w$ with $\rank(w) > \rank(D)$. Define $p$ and $g : D \to V$ by $\in$-recursion via
+\[
+ p = \{g(u) : u \in t\} \cup \{w\}, \qquad g(z) = \{g(u) : u \in z\} \cup \{p : t \in z\},
+\]
+where $\{p : t \in z\}$ adds $p$ iff $t \in z$ (valid by rank induction since $p$ uses only values $g(u)$ for $u \in t$, before any $z$ with $t \in z$ is reached). Because no $g(z)$ contains $w$ directly, $p \notin g(D)$, and $g$ is an $\in$-embedding on $D$ with $g(m) \neq m$. For any universal choice $d' \in V$ at $(g(m),g(a),g(b),g(c))$: if $d' = g(z) \in g(D)$, map $d'$ back to $z$; if $d' = p$, map $d'$ back to $t$ (matching all equalities since $t \notin \{m,a,b,c\}$ and all memberships since $u \in p \cap g(D) \iff u \in g(t)$ and $p \in g(z) \iff t \in z$); otherwise $d' \notin g(D) \cup \{p\}$ and $d'$ belongs to no parameter image, so a high-rank set containing the corresponding original subset of $\{m,a,b,c\}$ reproduces the exact $5$-point atomic diagram. Hence the formula also holds at $g(m) \neq m$.
+
+Therefore only $m = 3$ with $(a,b,c)$ a permutation of $(0,1,2)$ can survive; for each of the $6$ permutations, every universal $d \in V$ realizes one of $20$ atomic diagrams ($4$ equal to $\{0,1,2,3\}$ plus $16$ fresh sets containing subsets of $\{0,1,2,3\}$).
+\end{proof}
+
+\begin{remark}[Correction of a final-round edge orientation in legacy \prg{play.cpp}]\label{rem:play-fix}
+During the end-to-end Lean~4 formalization of Section~\ref{sec:lean}, an audit of the legacy C++17 game engine \prg{play.cpp} revealed a reversed membership check in the final move ($v = q$) when validating a chosen minimum-rank element $i$ of an open set $A$: while $d \in i$ and $d \in A$ is impossible by minimality of $i$, the upward chain $i \in d \in A$ is permitted (for instance, when $b = \{x\}$ and $a$ is the range of iterated successors starting at $\{b\}$, every $c \in a$ belongs to a successor $d \in a$, including the minimum-rank element $c = \{b\}$). The legacy code was fixed, two upward-chain regression controls were added to \prg{verify55.py}, and the full corrected run (\prg{corrected.log}) raised the $(4,5,4)$ pass-$2$ survivor count from $352$ to $429$ (leaving $399$ five-atom strings across $267$ normalized statements after \prg{rankflags.py}). The $81$ newly surfaced normalized statements are verified in \prg{Corrections.lean} alongside the $241$ statements of \prg{Boundary.lean} ($322$ legacy boundary Lean theorems in total). The primary end-to-end Lean~4 proof of Section~\ref{sec:lean} does not invoke \prg{play.cpp} at all.
+\end{remark}
+
+Briefly, the corrected legacy boundary stages (Propositions~\ref{prop:app-shorten}--\ref{prop:app-rank} in Appendix~\ref{app:boundary}) proceed as follows:
+\begin{enumerate}
+\item \emph{NNF shortening (\prg{shorten.py}):} reduces formulas equivalent to constants or length $\le 54$ (excluded by Theorem~\ref{thm:threshold}), shrinking $(4,5,4)$ from $14{,}098$ to $12{,}833$.
+\item \emph{Positive diagram chase (\prg{saturation.py}):} proves uniform falsity or truth over $m \ge 3$ using symbolic elements $\{0,1,2,m,m-1,m-2\}$ and least-rank members ($12{,}833 \to 8{,}541$).
+\item \emph{Weakened-target replay (\prg{further.cpp}):} re-invokes \prg{replay.hpp} accepting truth at $2$ or $h_0,\dots,h_9$, dual truth at $3,4$, or falsity at $3$ and $m \ge 4$. On $(4,6,2)$, \prg{further.cpp} ($162 \to 114$) followed by \prg{saturation.py} ($114 \to 17$) reaches the $17$ terminal cases in \prg{six.txt}; on $(4,5,4)$, \prg{further.cpp} reduces $8{,}541 \to 7{,}015$.
+\item \emph{$EEEA$ duplication (\prg{verify55.py:three\_named}):} applies Lemma~\ref{lem:eeea} across all $6 \times 20$ test configurations, reducing $7{,}015 \to 4{,}613$.
+\item \emph{Unbounded game, $5$-point suffix tables, forced instantiation, and two-step descent:} \prg{play.cpp} pass~1 (cap $25{,}000$) resolves $1{,}701$ formulas ($4{,}613 \to 2{,}912$); \prg{tables.py} constructs all $35{,}382$ admissible $5$-point diagrams and runs exact unbounded suffix tests at $x \in \{0,1,2,\{1\}\}$ ($2{,}912 \to 1{,}936$); \prg{force.py} (modes $0,1$) applies finite-list and ground-implication saturation ($1{,}936 \to 974 \to 931$); corrected \prg{play.cpp} pass~2 (cap $180{,}000$, $9$ phases) resolves $502$ more ($931 \to 429$); and \prg{rankflags.py} uses the guaranteed two-step descent $c \in d \in a$ for $a \notin m \ge 3$ on \prg{AAEE}/\prg{AEEE} ($429 \to 399$).
+\end{enumerate}
+
+Table~\ref{tab:bdy-stages} and Figure~\ref{fig:funnel} summarize the complete corrected pipeline from \path{results/Rayo-optimality/boundary/corrected.log}.
+
+\begin{table}[ht]
+\centering
+\caption{Stage-by-stage elimination of length-$55$ boundary formulas for $m \ge 3$ in the independent C++/Python route (\prg{boundary/corrected.log}).}
+\label{tab:bdy-stages}
+\renewcommand{\arraystretch}{1.15}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Stage & Program / rule & $(4,6,2)$ left & $(4,5,4)$ left \\
+\midrule
+Pre-filter scope trees & \prg{audit.py:raw\_count} & $843{,}473{,}158$ & $5{,}382{,}952{,}873$ \\
+Minimality pruning (dual match) & \prg{sparse.cpp} / \prg{graph\_audit.cpp} & $1{,}772{,}413$ & $40{,}764{,}275$ \\
+Main certificate replay & \prg{parallel.cpp} / \prg{replay.hpp} & $162$ & $14{,}098$ \\
+NNF shortening ($\le 54$ by Thm.~\ref{thm:threshold}) & \prg{shorten.py} & --- & $12{,}833$ \\
+Positive diagram chase & \prg{saturation.py} & --- & $8{,}541$ \\
+Weakened-target replay ($m \ge 3$) & \prg{further.cpp} & $114$ & $7{,}015$ \\
+Diagram chase on $(4,6,2)$ & \prg{saturation.py} & $17$ & --- \\
+$EEEA$ duplication (Lemma~\ref{lem:eeea}) & \prg{verify55.py:three\_named} & --- & $4{,}613$ \\
+Unbounded game pass~1 (cap $25\text{k}$) & \prg{play.cpp} & --- & $2{,}912$ \\
+$5$-point suffix tables ($35{,}382$ diag.) & \prg{tables.py} & --- & $1{,}936$ \\
+Forced instantiation (modes $0,1$) & \prg{force.py} & --- & $931$ \\
+Corrected unbounded game pass~2 ($180\text{k}$) & \prg{play.cpp} & --- & $429$ \\
+Two-step descent (\prg{AAEE}/\prg{AEEE}) & \prg{rankflags.py} & --- & $399$ \\
+\midrule
+Normalized Lean terminals & \prg{Boundary}/\prg{Corrections.lean} & $17$\textsuperscript{a} & $267$ / $305$\textsuperscript{b} \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}
+\raggedright\scriptsize
+\textsuperscript{a}Verified verbatim as \prg{T300}--\prg{T316} in \prg{Boundary.lean}.\\
+\textsuperscript{b}$399$ terminal strings normalize to $267$ distinct statements, covered by the $305$ five-atom theorems \prg{T0}--\prg{T223} (\prg{Boundary.lean}) and \prg{T400}--\prg{T480} (\prg{Corrections.lean}).
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+\def\rowh{0.42}
+\foreach \idx/\label/\val/\w in {
+  0/{Minimality pruned ($40{,}764{,}275$)}/{40{,}764{,}275}/7.61,
+  1/{Main certificate replay ($14{,}098$)}/{14{,}098}/4.15,
+  2/{NNF shortening ($12{,}833$)}/{12{,}833}/4.11,
+  3/{Diagram chase ($8{,}541$)}/{8{,}541}/3.93,
+  4/{Weakened replay ($7{,}015$)}/{7{,}015}/3.85,
+  5/{$EEEA$ duplication ($4{,}613$)}/{4{,}613}/3.66,
+  6/{Unbounded game pass~1 ($2{,}912$)}/{2{,}912}/3.46,
+  7/{$5$-point suffix tables ($1{,}936$)}/{1{,}936}/3.29,
+  8/{Forced instantiation ($931$)}/{931}/2.97,
+  9/{Corrected game pass~2 ($429$)}/{429}/2.63,
+  10/{Two-step descent ($399 \to 267$ Lean)}/{399}/2.60%
+}{
+  \pgfmathsetmacro{\y}{-\idx*\rowh}
+  \node[anchor=east] at (0,\y) {\label};
+  \fill[blue!48!black!72] (0.15,\y-0.13) rectangle (0.15+\w*0.95,\y+0.13);
+}
+\draw[thin,black!50] (0.15,0.28) -- (0.15,-10*\rowh-0.30);
+\foreach \k in {0,2,4,6,8} {
+  \pgfmathsetmacro{\x}{0.15+\k*0.95}
+  \draw[thin,black!35] (\x,-10*\rowh-0.25) -- (\x,-10*\rowh-0.35);
+  \node[below,font=\tiny,text=black!70] at (\x,-10*\rowh-0.35) {$10^{\k}$};
+}
+\end{tikzpicture}
+\caption{Logarithmic reduction profile ($\log_{10}$ count) for the $(q,k,r)=(4,5,4)$ boundary search in the corrected C++/Python route (\prg{corrected.log}), reducing $40{,}764{,}275$ pruned formulas to $399$ terminal strings ($267$ normalized statements verified in \prg{Boundary.lean} and \prg{Corrections.lean}).}
+\label{fig:funnel}
+\end{figure}
+
+\subsection{Normalization, terminal proofs, and proofs of Theorem~\ref{thm:boundary} and Corollary~\ref{cor:initial}}\label{sec:bdy-lean}
+In the legacy boundary suite, \prg{forms.py} standardizes the $399$ remaining $(4,5,4)$ encodings up to renaming and commuting adjacent quantifiers of the same polarity, collapsing identical Boolean conjuncts/disjuncts, and ordering equality endpoints; the $17$ remaining $(4,6,2)$ encodings preserve their exact quantifier order. The $399$ five-atom strings collapse to $267$ distinct normalized statements, all contained in the $305$-entry combined catalogue \prg{forms.txt} ($224$ entries) plus \prg{corrections.txt} ($81$ entries; $38$ entries are resolved by earlier stages), while the $17$ six-atom strings match \prg{six.txt} verbatim.
+
+In \prg{Boundary.lean} and \prg{Corrections.lean}, each terminal statement is proved as \prg{Larger P} (namely $\forall n \in \mathbb{N},\; \neg\mathrm{UniqueAt}\;P\;(\mathrm{num}(n+3))$ in namespace \prg{Rayo55.Boundary}), either over \prg{Rayo55.Frame S} alone or with an additional typeclass \prg{Extra S} providing union (\prg{join}), powerset (\prg{power}), singleton-image (\prg{images}), and set difference (\prg{remove})---operations used strictly in the metatheory to exhibit witnessing sets in $V$, never added to $\cL_{\mathrm{Rayo}}$. All $322$ declarations (\prg{T0}--\prg{T223}, \prg{T300}--\prg{T316}, and \prg{T400}--\prg{T480}) compile cleanly under \prg{lean -DwarningAsError=true} in Lean~4.36.0 and depend solely on \prg{propext}, \prg{Classical.choice}, and \prg{Quot.sound}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:boundary}]
+Suppose a formula $\varphi \in \cL_{\mathrm{Rayo}}$ of length $55$ uniquely names a finite ordinal $m \ge 3$. By Theorem~\ref{thm:threshold}, $\varphi$ is minimal among formulas naming ordinals $\ge 3$, so Proposition~\ref{prop:bdy-reduce} forces $(q,k,r) \in \{(4,6,2), (4,5,4)\}$ and all minimality pruning rules apply. Every one of the $1{,}772{,}413 + 40{,}764{,}275 = 42{,}536{,}688$ dual-verified pruned encodings is eliminated by the sound stages of Table~\ref{tab:bdy-stages} (Appendix~\ref{app:boundary}) down to $17$ six-atom and $399$ five-atom terminal strings, normalizing to $17 + 267 = 284$ statements covered by the $322$ Lean-checked theorems in \prg{Boundary.lean} and \prg{Corrections.lean}. (Independently, Section~\ref{sec:lean} gives a complete end-to-end Lean~4 proof as \prg{Rayo.global\_value} that does not rely on any of these C++/Python stages.) Combining this exclusion with $\Rayo(55) \ge 3$ from Theorem~\ref{thm:threshold} gives $\Rayo(55) = 3$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:initial}]
+The regimes $30 \le n \le 54$ and $n = 55$ are given by Theorems~\ref{thm:threshold} and~\ref{thm:boundary}.
+
+For $0 \le n \le 9$, Lemma~\ref{lem:cost} implies that any formula with $q \ge 1$ and $r \ge 1$ has length $6k + 4q + 3r - 3 \ge 6 + 4 + 3 - 3 = 10 > n$. Hence any formula of length $\le 9$ either has $q = 0$ (quantifier-free in the single variable $x$, hence constant over $V$) or has $q \ge 1$ and $r = 0$ (purely existential, which by Proposition~\ref{prop:uniform}(1) cannot uniquely name any finite ordinal $m \ge 0$). Thus no finite ordinal is named in length $\le 9$, giving $\Rayo(n) = 0$ for $0 \le n \le 9$.
+
+For $10 \le n \le 29$, Proposition~\ref{prop:zero-one}(1) gives $\Rayo(n) \ge 1$, and Theorem~\ref{thm:threshold} already rules out any finite ordinal $m \ge 2$ at length $\le 54$. It remains to rule out a shortest formula $\varphi(x)$ of length $\le 29$ uniquely naming $1$. By the full-universe depth-$\le 2$ dynamic-programming check of Remark~\ref{rem:search} (\prg{depth2.py} at budget $29$), no formula of quantifier depth $\le 2$ and length $\le 29$ isolates $1$ even on $V_4$. Hence $\varphi$ has depth $\ge 3$, so $q \ge 3$. Proposition~\ref{prop:uniform}(1) excludes $r = 0$, so $r \ge 1$. By Lemma~\ref{lem:cost},
+\[
+ 6k + 4q + 3r \le 32 \implies 6k \le 32 - 12 - 3 = 17 \implies k \le 2.
+\]
+Renaming bound variables apart, minimality removes self-loops and vacuous quantifiers, so $G(\varphi)$ has $q + 1 \ge 4$ vertices, each of positive degree, and $k \le 2$ edges. Therefore $q = 3$, $k = 2$, and $G(\varphi)$ consists of two disjoint single edges. The edge outside the component of $x$ is eliminated by Proposition~\ref{prop:connect}(1), contradicting minimality. Hence $\Rayo(n) = 1$ for $10 \le n \le 29$, and the shortest definitions of $0, 1, 2$ have lengths $10, 30, 55$ respectively.
+\end{proof}
+
+\section{End-to-End Lean~4.36.0 Formalization}\label{sec:lean}
+
+To remove all reliance on unverified C++ enumerators, Boolean-circuit solvers, and prose reductions for Theorems~\ref{thm:threshold} and~\ref{thm:boundary}, the repository provides a self-contained Lean~4.36.0 formalization under \prg{lean/} (standard library only, no Mathlib and no Lake).
+
+\subsection{Public theorems and explicit iterative set model}\label{sec:lean-public}
+The top-level entry point \prg{lean/Rayo.lean} establishes the combined theorem
+\begin{align*}
+ \prg{Rayo.result} \;:\;&
+   \bigl(\forall n,\; (\exists m,\; 2 \le m \wedge \mathrm{TokenName}\;V.\{u\}\;n\;m) \leftrightarrow 55 \le n\bigr) \\
+ &\wedge\; \bigl(\forall n,\; 3 \le \mathrm{rayo}\;V.\{u\}\;n \leftrightarrow 55 \le n\bigr) \\
+ &\wedge\; \bigl(\forall n,\; 30 \le n \to n \le 54 \to \mathrm{rayo}\;V.\{u\}\;n = 2\bigr) \\
+ &\wedge\; \mathrm{rayo}\;V.\{u\}\;55 = 3,
+\end{align*}
+combining \prg{Rayo.global\_tokens}, \prg{Rayo.global\_threshold}, \prg{Rayo.global\_plateau} (\path{lean/Proofs/Result.lean}), and \prg{Rayo.global\_value} (\path{lean/EdgeProofs/Finish.lean}), alongside the named-syntax variants \prg{global\_raw} and \prg{global\_single\_free}. The three threshold results do not import the length-$55$ boundary development.
+
+Rather than leaving the ambient set universe as an uninstantiated hypothesis, \path{lean/Rayo/Universe.lean} constructs a concrete universe-polymorphic iterative set universe \prg{Rayo.Iterative.V.\{u\}} as the quotient of Aczel's well-founded trees \prg{Tree.\{u\}} (allowing any index type $I : \mathrm{Type}\;u$ for children) modulo extensional bisimulation \prg{Tree.rel}. Over \prg{V.\{u\}}, the formalization proves instances of \prg{Rayo55.Frame} (membership, empty set, insertion, countable sequence ranges, Extensionality, well-foundedness), \prg{Rayo.Images} (functional image), \prg{Rayo.Checker.Unions} (union), and \prg{Rayo55.Boundary.Extra} (union, powerset, singleton image, set difference), without postulating any object-level set-existence axioms. Quantifiers in the object language range over all of \prg{V.\{u\}}. For arbitrary models satisfying those typeclasses, the generic theorems \prg{Rayo.Proofs.threshold} and \prg{Rayo.BoundaryProofs.exact\_value} apply directly.
+
+\subsection{Token-level parsing, shadowing, and specification of \texorpdfstring{$\Rayo$}{Rayo}}\label{sec:lean-syntax}
+\begin{itemize}
+\item \emph{Deterministic token parsing} (\path{lean/Rayo/Parsing.lean}): \prg{Expr.read} parses a raw \prg{List Token} using the input length as recursion fuel; \prg{Expr.read\_iff} proves $\mathrm{read}\;xs = \mathrm{some}\;p \iff xs = p.\mathrm{tokens}$ (injective serialization with no trailing tokens), and \prg{tokens\_iff} transfers the token-length budget and single-free-variable condition to the internal representation.
+\item \emph{Named variables with shadowing} (\path{lean/Rayo/Named.lean}): \prg{Expr} permits arbitrary natural-number variable names (each counting as one token) with standard shadowing; \prg{OnlyX} enforces that variable~$0$ ($x$) is the sole free variable. Compilation to de Bruijn syntax \prg{Form} (\path{lean/Rayo/Syntax.lean}) and decompilation back to \prg{Expr} preserve exact length and semantics (\prg{names\_iff}, \prg{onlyX\_iff}). A compile-time \prg{\#guard} verifies that \prg{Form.two} renders verbatim to \path{results/Rayo-optimality/upper55.txt}.
+\item \emph{Reference enumeration} (\path{lean/Rayo/Enumerate.lean}): \prg{Form.mem\_enumerate} specifies a finite list containing every well-scoped formula within budget $b$, proving that the set of finite ordinals uniquely named within budget $b$ is bounded (\prg{exists\_bound}) and defining \prg{rayo S b} as its least strict upper bound (\prg{rayo\_le\_iff}).
+\end{itemize}
+
+\subsection{Unified enumeration, verified certificate replay, and positive controls}\label{sec:lean-engine}
+Instead of invoking the external $q=3$ matrix circuit code of Section~\ref{sec:three} or the legacy boundary pipeline of Section~\ref{sec:boundary}, the Lean development formalizes the entire block-tree reduction, enumeration, and certificate replay directly inside Lean:
+
+\begin{enumerate}
+\item \emph{Analytic reductions and unified coverage:} \prg{Block}, \prg{Normalize}, and \prg{Minimal} pass to minimum-weight, lexicographically minimal block trees; \prg{Prefix}, \prg{Prenex}, \prg{Two}, \prg{Sets}, \prg{Root}, \prg{Local}, \prg{Structural}, \prg{Edit}, \prg{Drop}, \prg{Saturate}, \prg{Pin}, \prg{Ancestor}, \prg{Levels}, and \prg{Counts} formalize every analytic reduction (including $q \le 2$, uniform polarity, local hygiene, ancestor consistency, and level-stratified permutations). For $L \le 54$, every minimal counterexample satisfies $3 \le q \le 7$, $2 \le k \le 7$, $1 \le r \le 11$, $q+1 \le 2k$, and $6k+4q+3r \le 57$ (keeping disconnected graphs so $q=3$ and $q \ge 4$ are unified in one enumerator). \prg{Shapes}, \prg{Pool}, \prg{Visit}, \prg{Generate}, \prg{Filters}, and \prg{Batch} prove complete coverage (\prg{Rules.covers}, \prg{Rayo.sound}, \prg{split\_flat}) across all $89{,}764$ shapes partitioned into $52$ disjoint regions ($613$ batches).
+\item \emph{Verified byte-tape certificate checker:} \path{lean/Rayo/Checker/} formalizes the proof-state semantics (\prg{Table}, \prg{World}, \prg{Closure}, \prg{Witness}, \prg{Goal}, \prg{Fire}, \prg{Action}), bounded-fuel execution (\prg{Replay.runWith\_closed}), and interpretation over $V$ (\prg{Basis}, \prg{Hereditary}, \prg{Check}). Soundness (\prg{Tape.sound}) holds for \emph{every} byte array and start index: dictionary/index compression (\prg{Packed.lean}, \prg{evidence/} and \prg{evidence55/}, totaling $\approx 77\text{ MB}$) is completely untrusted, and every exception entry must pass structural equality (\prg{Lookup.sameTree\_ok}) against the formula generated by Lean itself.
+\item \emph{Unified boundary formalization ($L = 55$):} \path{lean/Rayo/Edge/} combines the main $L \le 54$ lower bound with the weight-$58$ schedule across all five remaining parameter headers $(4,3,8)$, $(4,4,6)$, $(4,5,4)$, $(4,6,2)$, and $(7,4,2)$ ($30{,}104$ shapes, $39$ regions, $538$ batches). Dedicated Lean modules formalize component projection (\prg{Support}), the $EEEA$ element-duplication lemma (\prg{Duplicate}, \prg{Marked}), $5$-point diagram matrix comparisons (\prg{Five}, \prg{Vectors}), quantifier commutation and dummy-quantifier lifting (\prg{Order}), and exception verification (\prg{Claims.finish\_ok}).
+\item \emph{Formal positive controls} (\path{lean/tools/Controls.lean}): Verifies that \prg{formula.txt} parses verbatim to $\varphi_1$, proves \prg{source\_names\_two} ($\varphi_1$ uniquely names $2$), and proves universally over all \prg{data : ByteArray} and \prg{i : Nat} that \prg{Tape.check} returns \prg{none} on both $\varphi_1$ (\prg{protects\_published}) and $\varphi_2$ (\prg{protects\_alternate})---demonstrating formally that no byte sequence can falsely refute either $55$-symbol formula.
+\end{enumerate}
+
+Tables~\ref{tab:lean-mods} and~\ref{tab:lean-counts} summarize the Lean module structure and the exact enumeration and exception accounting from \path{lean/verification/records.txt} and \path{lean/verification/budgets.tsv}.
+
+\begin{table}[ht]
+\centering
+\caption{Correspondence between mathematical components and Lean~4.36.0 modules in \prg{lean/}.}
+\label{tab:lean-mods}
+\renewcommand{\arraystretch}{1.16}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.40in}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{1.66in}@{}}
+\toprule
+Proof component & Lean modules & Key audited declarations \\
+\midrule
+Syntax, parsing, \& $\Rayo$ definition & \prg{Syntax}, \prg{Enumerate}, \prg{Named}, \prg{Parsing}, \prg{tools/Controls} & \prg{Expr.read\_iff}, \prg{tokens\_iff}, \prg{onlyX\_iff}, \prg{names\_iff}, \prg{literal\_equal} \\
+Iterative set universe & \prg{Universe}, \prg{Sets}, \prg{Checker/Universe}, \prg{EdgeProofs/Finish} & \prg{Iterative.V}, \prg{frame}, \prg{images}, \prg{unions}, \prg{extra} \\
+Minimality \& analytic reductions & \prg{Block}, \prg{Normalize}, \prg{Minimal}, \prg{Prefix}, \prg{Prenex}, \prg{Two}, \prg{Root}, \prg{Local}, \prg{Structural}, \prg{Edit}, \prg{Drop}, \prg{Saturate}, \prg{Pin}, \prg{Ancestor}, \prg{Levels}, \prg{Counts} & \prg{two\_bound}, \prg{Rayo.sound} \\
+Unified enumeration \& partitioning & \prg{Shapes}, \prg{Pool}, \prg{Visit}, \prg{Generate}, \prg{Filters}, \prg{Batch} & \prg{Rules.covers}, \prg{split\_flat} \\
+Verified certificate checker & \prg{Checker/\{Table, World, Closure, Witness, Goal, Fire, Action, Replay, Basis, Hereditary, Check, Packed, Lookup, References\}}, \prg{Diagrams}, \prg{Matrix} & \prg{Tape.sound}, \prg{packed\_ok}, \prg{verifyList\_ok}, \prg{protects\_published}, \prg{protects\_alternate} \\
+Threshold proofs ($L \le 54$) & \prg{Proofs/\{Run000--051, Hand, RefsA--G, Templates, Coverage, Finish, Result\}} & \prg{global\_tokens}, \prg{global\_threshold}, \prg{global\_plateau} \\
+Boundary proofs ($L = 55$) & \prg{Edge/\{Schedule, Support, Duplicate, Marked, Five, Vectors, Order, Claims, Survey\}}, \prg{EdgeProofs/\{Run000--038, Standards, CasesA--I, Templates, Coverage, Finish\}}, \prg{Rayo} & \prg{Edge.covers}, \prg{Edge.packed\_ok}, \prg{Edge.finish\_ok}, \prg{Edge.marked\_ok}, \prg{global\_value}, \prg{Rayo.result} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Unified Lean~4 formal enumeration and exception accounting from \prg{records.txt} and \prg{PROOF.md} in \prg{lean/}. Every exception is referenced once in order and verified inside Lean.}
+\label{tab:lean-counts}
+\renewcommand{\arraystretch}{1.15}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Formal proof part & Shapes & Regions / Batches & Candidates replayed & Exceptions verified \\
+\midrule
+Main threshold ($L \le 54$, $q = 3$) & $34{,}509$ & \emph{combined} & $16{,}757{,}107$ & $11{,}923$ \\
+Main threshold ($L \le 54$, $q = 4$) & $25{,}164$ & \emph{combined} & $2{,}761{,}142$ & $160$ \\
+Main threshold ($L \le 54$, $q = 5$) & $26{,}822$ & \emph{combined} & $39{,}738$ & $0$ \\
+Main threshold ($L \le 54$, $q \in \{6,7\}$) & $3{,}269$ & \emph{combined} & $0$ & $0$ \\
+\midrule
+Threshold total ($L \le 54$) & $89{,}764$ & $52$ / $613$ & $19{,}557{,}987$ & $12{,}083$\textsuperscript{a} \\
+\midrule
+Boundary ($L = 55$, $(4,4,6)$) & $18{,}845$ & $75$ batches & $143{,}437$ & $21$ \\
+Boundary ($L = 55$, $(4,5,4)$) & $9{,}903$ & $375$ batches & $20{,}112{,}111$ & $9{,}974$ \\
+Boundary ($L = 55$, $(4,6,2)$) & $324$ & $30$ batches & $1{,}037{,}203$ & $230$ \\
+Boundary ($L = 55$, $(4,3,8)$ \& $(7,4,2)$) & $1{,}032$ & $58$ batches & $0$ & $0$ \\
+\midrule
+Boundary total ($L = 55$) & $30{,}104$ & $39$ / $538$ & $21{,}292{,}751$ & $10{,}225$\textsuperscript{b} \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}
+\raggedright\scriptsize
+\textsuperscript{a}$12{,}083$ threshold exceptions: $11{,}172$ extended proofs, $134$ matrix comparisons against certified formulas, $617$ comparisons against $131$ hand representatives, and $160$ four-quantifier proofs linked to \prg{Manual.lean}.\\
+\textsuperscript{b}$10{,}225$ boundary exceptions: $266$ component projections, $3{,}697$ $EEEA$ duplication proofs, $3{,}934$ extended direct certificates, $1{,}465$ comparison transfers, $253$ legacy boundary standards, and $610$ new hand and three-quantifier proofs.
+\end{table}
+
+\subsection{Axiom audit, native decisions, and kernel replay}\label{sec:lean-audit}
+Running \path{lean/tools/Audit.lean} confirms (\path{lean/verification/axioms.txt}, \path{lean/verification/replay.txt}):
+\begin{itemize}
+\item Every structural, parsing, set-model, coverage, soundness, and control theorem in Table~\ref{tab:lean-mods}---including the three controls \prg{source\_names\_two}, \prg{protects\_published}, and \prg{protects\_alternate} in \prg{Controls.lean}---uses zero \prg{native\_decide} calls and depends \emph{solely} on at most \prg{propext}, \prg{Classical.choice}, and \prg{Quot.sound}.
+\item \prg{Rayo.global\_threshold} depends on standard axioms plus $54$ closed \prg{native\_decide} computations ($52$ region runs \prg{Run000}--\prg{Run051}, \prg{covered\_count}, and \prg{exceptions\_checked}).
+\item \prg{Rayo.global\_value} and \prg{Rayo.result} depend on standard axioms plus $95$ closed evaluations via \prg{native\_decide} (the $54$ threshold decisions plus $39$ boundary region runs \prg{Run000}--\prg{Run038}, boundary \prg{covered\_count}, and boundary \prg{exceptions\_checked}).
+\item From an empty build directory on Windows x64 (Lean~4.36.0, $5$ parallel jobs), the full build completed in $3{,}532.9\text{ s}$ (\path{lean/verification/build.txt}), and independent empty-environment replays with both \prg{leanchecker --fresh -v Rayo} and \prg{leanchecker-paranoid --fresh -v Rayo} passed with exit code $0$ (\path{lean/verification/replay.txt}).
+\end{itemize}
+
+\section{Reproducibility and Trust Boundary}\label{sec:repro}
+
+The entire repository \url{https://github.com/fbhou/rayo-55} requires only Python~3.9+ (standard library), the Lean~4.36.0 toolchain (standard library and bundled \prg{leanc}, no Lake or Mathlib, no network access), and optionally a C++17 compiler (\prg{g++} with \prg{-pthread}) for the independent legacy cross-check in \prg{results/}. Table~\ref{tab:repro} summarizes all verification entry points and recorded timings.
+
+\begin{table}[ht]
+\centering
+\caption{Verification artifacts, entry points, and recorded run summaries in \prg{github.com/fbhou/rayo-55}.}
+\label{tab:repro}
+\renewcommand{\arraystretch}{1.16}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.14in}>{\raggedright\arraybackslash}p{1.84in}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Component & Entry point & Verification scope and recorded result \\
+\midrule
+Primary Lean~4 proof (Thms.~\ref{thm:threshold}, \ref{thm:boundary}) & \prg{lean/verify.py} & Full rebuild from raw tokens to \prg{Rayo.result} ($95$ \prg{native\_decide}), \prg{Controls.lean}, \prg{Audit.lean}, and \prg{leanchecker --fresh Rayo}; $3{,}533\text{ s}$ ($5$ jobs) + $85\text{ s}$ inspect/replay. \\
+Original $55$-symbol upper bound & \prg{count.py} & Recursive parser and round-trip check of $\varphi_1$ ($55$ symbols); v1.0.1 preserved at root \cite{Rayo55}. \\
+Restricted grammars \& initial values & \prg{results/Rayo-search/} \prg{verify.py}, \prg{depth2.py} & Bounded-quantifier and full-universe depth-$\le 2$ DP optimality ($55$ symbols); checks $\varphi_2$, $54$-symbol non-ordinals, and exact first lengths $10,30,55$ for $0,1,2$ (Cor.~\ref{cor:initial}). \\
+Independent C++/Python threshold check & \prg{results/Rayo-optimality/} \prg{verify.py} & Dual $q=3$ circuits ($107.3\text{M}$ / $143.3\text{M}$ tests), dual sparse enumerators ($4{,}338{,}504$ codes), independent replay ($4{,}338{,}289$ certs), $322$ profile audits, $7{,}006$ realizations, and \prg{Manual.lean} ($216$ decls); $348$--$374\text{ s}$. \\
+Independent C++/Python boundary check & \prg{results/Rayo-optimality/} \prg{boundary/verify55.py} & Dual enumerators ($42{,}536{,}688$ codes), parallel replay, corrected multi-stage pipeline with $\varphi_1,\varphi_2$ and upward-chain controls, and \prg{Boundary.lean} + \prg{Corrections.lean} ($322$ decls); $1{,}922\text{ s}$ ($4$ threads). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Full end-to-end reproduction of the Lean~4 formalization from an empty build directory is executed from \prg{lean/} via
+\begin{center}
+\small\ttfamily
+python -B verify.py --lean /path/to/lean --jobs 4 --kernel
+\end{center}
+(passing \prg{--main-only} checks only Theorem~\ref{thm:threshold} and its $54$ native decisions; passing \prg{--inspect --kernel} re-runs \prg{Controls.lean}, \prg{Audit.lean}, and \prg{leanchecker --fresh Rayo} against an existing build). Individual exception records may be inspected without Lean via \prg{python -B tools/read\_case.py}.
+
+\subsection*{Trust boundary}
+\begin{itemize}
+\item \emph{Theorems~\ref{thm:threshold} and~\ref{thm:boundary} (\prg{lean/Rayo.lean}):} The trusted computing base consists solely of the Lean~4.36.0 kernel (independently replayed with \prg{--fresh} by both \prg{leanchecker} and \prg{leanchecker-paranoid}), Lean's standard axioms (\prg{propext}, \prg{Classical.choice}, \prg{Quot.sound}), and the Lean native compiler/runtime (\prg{leanc}) executing the $95$ closed \prg{native\_decide} computations ($54$ for Theorem~\ref{thm:threshold}, $+41$ for Theorem~\ref{thm:boundary}). No external Python script, C++ searcher, certificate compressor, or unformalized prose reduction is trusted: even if an external search tool omitted a formula, Lean's formally verified enumerator would still demand an accepted certificate for it. (Pure kernel reduction without \prg{native\_decide} has not been run at this scale.)
+\item \emph{Corollary~\ref{cor:initial} ($0 \le n \le 29$):} The $0 \le n \le 9$ case is a four-line analytic proof from Lemma~\ref{lem:cost} and Proposition~\ref{prop:uniform}(1); the $10 \le n \le 29$ case combines Theorem~\ref{thm:threshold} and Propositions~\ref{prop:uniform}(1) and~\ref{prop:connect}(1) with the short ($<1\text{ s}$) full-universe depth-$\le 2$ check at budget $29$ in \path{results/Rayo-search/depth2.py} ($575$, $164$, and $16$ non-constant classes across the three layers), which lies outside the Lean~4 formalization.
+\end{itemize}
+
+\appendix
+\section{Soundness of the Independent Boundary Refinement Pipeline}\label{app:boundary}
+
+This appendix documents the semantic soundness of each automated refinement filter used in the independent C++17/Python boundary cross-check of Section~\ref{sec:bdy-pipeline} (recall that the primary end-to-end Lean~4 proof of Section~\ref{sec:lean} does not invoke any of these filters). Every filter is strictly one-sided: a formula is eliminated only when a sound certificate of shortening, falsity, or non-uniqueness over the full well-founded universe $V$ is constructed; budget exhaustion or search failure always leaves the formula in the residual.
+
+\begin{proposition}[Soundness of NNF shortening, \prg{shorten.py}]\label{prop:app-shorten}
+If \prg{shorten.py} reports \prg{reduction}$(\varphi) \le 54$ for a block-tree encoding $\varphi$, then $\varphi$ is semantically equivalent over $V$ to a constant or to a formula in $\cL_{\mathrm{Rayo}}$ of length at most $54$, and hence cannot uniquely name any finite ordinal $m \ge 2$.
+\end{proposition}
+
+\begin{proof}
+The routine \prg{flatten} pushes all negations to atomic literals while keeping the exact prenex quantifier sequence (converting block parity $p \in \{1,0\}$ to $\exists/\forall$ and $\wedge/\vee$) and flattens associative/idempotent conjunctions and disjunctions via \prg{both}. The routine \prg{reduction} considers only permutations of the quantifier prefix that swap adjacent quantifiers of the \emph{same} polarity (preserving equivalence over $V$). Pushing a quantifier $Qv$ inward via \prg{put} moves $Qv$ across conjuncts/disjuncts in which $v$ does not occur free (valid over the nonempty domain $V$). On a single literal involving $v$, \prg{close} eliminates $Qv$ only in universally valid cases over $V$: (i) $v = u$ or $v \neq u$ ($u \neq v$) always admits both truth values by choosing $v = u$ or $v \neq u$; (ii) $u \in v$ or $u \notin v$ always admits both truth values by choosing $v = \{u\}$ or $v = 0$; (iii) $\exists v(v \notin u) \equiv \top$ and $\forall v(v \in u) \equiv \bot$ by Foundation (taking $v = u$). Finally, \prg{cost} charges $3$ per literal, $3$ for each polarity flip (negation), $3(d-1)$ for each $d$-ary $\wedge/\vee$ node, and $4$ per quantifier, which is an exact upper bound on realizing the simplified formula back in $\cL_{\mathrm{Rayo}}$. Any simplified formula of length $\le 54$ (or a constant, cost $0$) is then excluded by Theorem~\ref{thm:threshold}.
+\end{proof}
+
+\begin{proposition}[Soundness of positive diagram chase, \prg{saturation.py}]\label{prop:app-sat}
+If the routine \prg{test}$(\varphi,\mathrm{pos})$ in \prg{saturation.py} returns \prg{True}, then $\varphi(m)$ is uniformly false (when $\mathrm{pos}=\mathrm{True}$) or uniformly true (when $\mathrm{pos}=\mathrm{False}$) for every finite ordinal $m \ge 3$, so $\varphi$ cannot uniquely name any $m \ge 3$.
+\end{proposition}
+
+\begin{proof}
+A state maintains a finite set of symbolic names $0, \dots, n-1$ together with an equivalence partition \prg{rep}, a directed membership graph \prg{edges}, a list \prg{minima} of pairs $(l,s)$ asserting that $l$ is a minimum-rank member of $s$, and a set \prg{rules} of negated child blocks $\neg B_c(\bar{u})$ assumed to hold under an environment $\bar{u}$. Names $0,1,2,3,4,5$ represent $0, 1, 2, m, m-1, m-2$ for an arbitrary finite ordinal $m \ge 3$ (without assuming distinctness, allowing e.g.\ $m-2 = 1$ when $m=3$); initial membership edges record only relations valid for every $m \ge 3$ ($0 \in 1 \in 2 \in m$, $0 \in 2$, $0 \in m$, $1 \in m$, $m-2 \in m-1 \in m$, $0 \in m-2$, $0 \in m-1$).
+
+Every closure step in \prg{complete} is sound in $V$: (i) computing the transitive closure \prg{below} of \prg{edges} and raising \prg{Contradiction} on any cycle is Foundation; (ii) any member of $0$ is absurd, and any member of $1 = \{0\}$ must equal $0$ (merged via \prg{merge}); (iii) for any $(l,s) \in \prg{minima}$, no strict $\in$-descendant of $l$ can belong to $s$; (iv) every element $i$ of the ordinal $m$ (or $i=m$) is transitive, no element $i \in m$ can contain $m-1$, and no $i \in m \setminus \{m-1\}$ can satisfy $m-2 \in i \in m-1$ (as there is no ordinal strictly between $m-2$ and $m-1$ or between $m-1$ and $m$). Witness introductions are sound: \prg{introduce\_minima} adds a minimum-rank member only to sets already known to be nonempty, and \prg{start} adjoins two sets containing all currently named elements (valid by pairing and union). Finally, when \prg{trigger} finds an assignment of existing names to the local variables of a negated block $\neg\exists\bar{y}(P \wedge \neg C_1 \wedge \dots \wedge \neg C_s)$ satisfying every atom of $P$, the assumption that the block is false forces $\bigvee_{i=1}^s C_i$; hence $s=0$ yields contradiction, and for $s \ge 1$ \prg{impossible} branches over \emph{all} $s$ children and returns \prg{True} only if every branch derives contradiction. By induction on the finite recursion tree, the initial assumption ($\varphi(m)$ or $\neg\varphi(m)$) is unsatisfiable for every $m \ge 3$.
+\end{proof}
+
+\begin{proposition}[Soundness of the corrected one-sided unbounded game, \prg{play.cpp}]\label{prop:app-play}
+Whenever the corrected \prg{play.cpp:Game::solve}$(\varphi, \mathrm{cap})$ returns a nonzero code $r \in \{1,2,3,4\}$, $\varphi$ cannot uniquely name any finite ordinal $m \ge 3$.
+\end{proposition}
+
+\begin{proof}
+Given a target flag \prg{positive}, \prg{parse} fixes a prenex ordering (optionally swapping adjacent quantifiers of identical polarity), labels each variable $v \in \{1,\dots,q\}$ as strategy-controlled (\prg{choose}$[v]=\mathrm{true}$) or opponent-controlled (\prg{false}), and precomputes \prg{partial}$[v][\mathrm{mask}]$ recording whether the partial atomic truth assignment \prg{mask} already forces the quantifier-free matrix to equal \prg{positive} under \emph{all} Boolean completions of the remaining atoms. Early termination in \prg{follow} occurs strictly when the matrix value is already determined regardless of future moves.
+
+A game state \prg{Position} tracks $n$ \emph{distinct} sets in $V$, their exact mutual membership matrix \prg{el}, its transitive closure \prg{down}, a bitmask \prg{exact} of \emph{closed} sets whose complete element list is already contained among the $n$ named points, a mask \prg{cover}$[j]$ of earlier open sets whose unnamed elements are also absorbed into $j$, and a mask \prg{minimalIn}$[i]$ recording sets $s$ in which $i$ is a minimum-rank member. An open point $m$ (when present) represents an arbitrary ordinal $\ge \mathrm{core}-1$, and an optional open point \prg{lim} represents $V_\omega$ (valid because all initial points are hereditarily finite). We verify by backward induction on $v$ that every strategy move is realizable in $V$ and every opponent move covers all possibilities in $V$:
+\begin{enumerate}
+\item \emph{Opponent moves ($\mathrm{choose}[v]=\mathrm{false}$):} The opponent may choose any existing point $0 \le i < n$, or a fresh point $y$ distinct from all existing points. A fresh point cannot belong to any closed set (\prg{exact}); its direct membership in open sets (\prg{plus}) and its direct named elements (\prg{below}) range exhaustively over all subsets consistent with \prg{cover} (if $y \in s$ for an open set $s$ covered by $j$, then $y \in j$), Foundation, ordinal linearity and transitivity on $m$, transitivity of $V_\omega$, and \prg{minimalIn} (checked in \prg{consistent}). On the final move $v=q$, projecting onto only the atoms involving $v$ (when no \prg{cover} sets exist) is conservative because forgetting irrelevant edges only relaxes consistency; in the corrected version (Remark~\ref{rem:play-fix}), the minimality check rejects a fresh point $y$ only when $y \in s$ and $y$ belongs to (or lies strictly below) a recorded minimum-rank member $i$ of $s$ (never rejecting $i \in y \in s$). When \prg{augment} is active and a fresh opponent point $y$ has the same named elements as some closed set, Extensionality guarantees $y$ contains at least one unnamed member; \prg{outside} recursively introduces such a member across \emph{all} consistent placements up to depth $2$ (a finite sound weakening).
+\item \emph{Strategy moves ($\mathrm{choose}[v]=\mathrm{true}$):} The strategy player may choose:
+  \begin{enumerate}
+  \item any existing point $0 \le i < n$;
+  \item a fresh marked set $y = \{u_i : i \in \mathrm{below}\} \cup \{t\}$ with a private high-rank tag $t = \{\delta\}$ (inside $V_\omega$ when \prg{below\_limit} holds, using a hereditarily finite high-rank tag), which is guaranteed distinct from and not a member of any previously named set; optionally (when not constrained to $V_\omega$) also adjoining all unnamed elements of all prior sets (\prg{cover}$[y] = (1 \ll n) - 1$), realized by taking $y \cup \bigcup_{i<n} (p_i \setminus \{p_0,\dots,p_{n-1}\})$;
+  \item an \emph{unmarked exact finite set} $y = \{u_i : i \in \mathrm{below}\}$ (used both in \prg{play} and for helper singletons in \prg{can\_form}), permitted \emph{only} when: (i) \prg{below} differs from \prg{el}$[a]$ for every closed set $a$ (so $y \neq a$ and $y \notin a$ for every closed $a$), and (ii) \emph{every} open set $a$ is provably resolved against $y$---specifically, either $a \in \TC(y)$ (so $\rank(a) < \rank(y)$, forcing $y \neq a$ and $y \notin a$), or $a = m$ while $y$ is nonempty with $0 \notin y$ (so $y$ is not an ordinal, forcing $y \neq m$ and $y \notin m$), or $a = V_\omega$ while all elements of $y$ lie in $V_\omega$ (forcing $y \in V_\omega$). Because no open point remains unresolved, the complete membership relations of $y$ with all previously named sets are uniquely determined in $V$;
+  \item a minimum-rank member of a named nonempty open set $s$ (\prg{minimum}), which requires the strategy to win across \emph{every} consistent possibility (whether that minimum-rank member equals an existing element of $s$ or is a fresh unnamed element of $s$ in any consistent placement).
+  \end{enumerate}
+\end{enumerate}
+Return codes $1$ and $4$ certify truth at $0$, $1$, $2$, or a small non-ordinal (e.g.\ $\{1\}$); code $2$ certifies uniform truth for all $m \ge 3$; code $3$ certifies uniform falsity for all $m \ge 3$ (by winning the dual game with $\mathrm{positive}=\mathrm{false}$). Each excludes unique naming of any $m \ge 3$.
+\end{proof}
+
+\begin{proposition}[Soundness of $5$-point suffix tables, \prg{tables.py}]\label{prop:app-tables}
+If \prg{tables.py} eliminates a formula $\varphi$ with prefix in $\{\prg{EEAE},\prg{EEAA},\prg{EAEE},\prg{EAEA},\prg{EAAE}\}$, then $V \models \varphi(x)$ for some $x \in \{0,1,2,\{1\}\}$, so $\varphi$ cannot uniquely name any finite ordinal $m \ge 3$.
+\end{proposition}
+
+\begin{proof}
+Extending each of the $715$ admissible $4$-point diagrams by one point respecting equality congruence and $\in$-acyclicity yields all $35{,}382$ admissible $5$-point diagrams on $(x,a,b,c,d)$. For each $x \in \{0,1,2,\{1\}\}$ (none of which is an ordinal $\ge 3$), \prg{test\_group} searches over concrete hereditarily finite witnesses for the outer existential variable(s) ($a,b$ for \prg{EEAE}/\prg{EEAA}, or $a$ for \prg{EAEE}/\prg{EAEA}/\prg{EAAE}) and applies exact unbounded suffix checks analogous to Section~\ref{sec:three}:
+\begin{itemize}
+\item For \prg{EEAE} and \prg{EEAA}, \prg{ae} and \prg{aa} generalize \prg{exact\_pair} and \prg{exact\_aa} from two parameters $(x,a)$ to three concrete parameters $(x,a,b)$ with transitive closure $S = \TC(\{x,a,b\})$, enumerating all $c \in S$ and all $c \notin S$ via $c \cap S$ plus up to one marked exterior member (for minimal $AE$ rows) or all exterior colours simultaneously (for the $AA$ union).
+\item For \prg{EAEE} and \prg{EAAE}, \prg{options\_aee} and \prg{options\_aae} generalize Lemmas~\ref{lem:eaa}(1) and~\ref{lem:eea}(1) from one parameter $x$ to two concrete parameters $(x,a)$ with $S = \TC(\{x,a\})$, capturing all inclusion-minimal obligations of the universal quantification over $b$ (and $c$).
+\item For \prg{EAEA}, \prg{options\_aea} strengthens the check by restricting the existential witness $c$ to $S = \TC(\{x,a\})$ (or $c = b$) while taking \emph{all} exterior member colours of $b \notin S$ simultaneously in the universal $d$-mask, which can only make the test harder to pass.
+\end{itemize}
+Thus passing any check certifies $V \models \varphi(x)$ for that non-target $x \in \{0,1,2,\{1\}\}$.
+\end{proof}
+
+\begin{proposition}[Soundness of forced instantiation, \prg{force.py}]\label{prop:app-force}
+If \prg{force.py:solve}$(\varphi,\mathrm{phase})$ returns \prg{True}, then $\varphi$ is either uniformly false for all $m \ge 3$, uniformly true for all $m \ge 3$, or true at one of $0, 1, 2$.
+\end{proposition}
+
+\begin{proof}
+The class \prg{Forced} subclasses \prg{State} from \prg{saturation.py} (Proposition~\ref{prop:app-sat}) and adds four sound mechanisms: (i) explicit finite sets \prg{fixed} ($0,1,2$ and, in mode $1$, $\{1\},\{2\}$, $\{u\}, \{\{u\}\}$), whose complete element lists allow eliminating impossible candidates and forcing equality when only one candidate remains not known to be distinct; (ii) two transitive sets \prg{big} containing all prior points (closed downward under $\in$ in \prg{complete}); (iii) a set \prg{against} of proven negated atomic facts (checking contradiction whenever a fact in \prg{against} becomes proven); and (iv) \prg{unconditional}, which for a quantifier-free negated child $\neg(P \wedge \neg C_1 \wedge \dots \wedge \neg C_s)$ whose children $C_i$ are all proven impossible (\prg{status}$=-1$) and all but one positive atom $\alpha \in P$ are already proven true, soundly records $\neg\alpha$ in \prg{against}. In \prg{status}, any atom involving an unbound variable prevents claiming a subblock is implied, ensuring shortcuts never assume unverified literals. Running from $(\mathrm{root},\mathrm{pos}) \in \{(3,\mathrm{True}), (2,\mathrm{False}), (3,\mathrm{False}), (1,\mathrm{False}), (0,\mathrm{False})\}$ derives contradiction only if $\varphi(m)$ is uniformly false ($m \ge 3$), uniformly true ($m \ge 3$), or true at $0,1,2$.
+\end{proof}
+
+\begin{proposition}[Soundness of the two-step descent rule, \prg{rankflags.py}]\label{prop:app-rank}
+If \prg{rankflags.py} eliminates a formula $\varphi$ with prefix \prg{AAEE} or \prg{AEEE}, then $V \models \varphi(m)$ for every finite ordinal $m \ge 3$, so $\varphi$ cannot uniquely name any $m \ge 3$.
+\end{proposition}
+
+\begin{proof}
+The filter \prg{ok\_ordinal} keeps all $5$-point diagrams on $(x,a,b,c,d)$ consistent with $x$ being an ordinal (all members of $x$ are transitive and linearly ordered by $\in$). For any finite ordinal $m \ge 3$, if $u \notin m$, then $u \notin \{0,1\}$ (as $0,1 \in m$); by Extensionality, not every element of $u$ can be empty, so there exist $c, d \in V$ with $c \in d \in u$. Given any universal prefix configuration $P$ consistent with $x = m$ (a $3$-point diagram of $(x,a,b)$ for \prg{AAEE}, or $2$-point diagram of $(x,a)$ for \prg{AEEE}):
+\begin{itemize}
+\item First, \prg{extensions} checks whether existential suffix choices drawn solely from existing points or fresh high-rank sets (containing chosen subsets of existing points) already satisfy the matrix $M$; such witnesses always exist in $V$.
+\item Otherwise, if some universal variable $u$ satisfies $u \notin x$ (for \prg{AAEE}, either $a \notin x$ or $b \notin x$; for \prg{AEEE}, $a \notin x$), the guaranteed two-step descent chain $c \in d \in u$ exists in $V$, although its additional relations to the other variables are unknown. For \prg{AAEE}, \prg{descent} verifies that \emph{every} ordinal-consistent $5$-point completion satisfying $c \in d \in u$ makes $M$ true (possibly after swapping the two existential variables $c,d$); for \prg{AEEE}, \prg{aeee} verifies that every ordinal-consistent $4$-point completion with $b \in c \in a$ admits a final existential witness $d$ via \prg{extensions}.
+\end{itemize}
+Because every universal choice of $(a,b)$ (or $a$) in $V$ satisfies \prg{ok\_ordinal} when $x = m \ge 3$, passing this test certifies $V \models \varphi(m)$ for all $m \ge 3$.
+\end{proof}
+
+\section*{Code Availability and AI Disclosure}
+The complete end-to-end Lean~4.36.0 formalization (\prg{lean/}, including bundled evidence archives and verification logs), this manuscript (\prg{paper/}), the independent C++17/Python cross-check suites (\prg{results/}), and the original v1.0.1 $55$-symbol construction $\varphi_1$ (\prg{formula.txt}, \prg{count.py}, \prg{note.pdf}, Zenodo version DOI \url{https://doi.org/10.5281/zenodo.22089268}, concept DOI \url{https://doi.org/10.5281/zenodo.22089205}) are publicly archived at \url{https://github.com/fbhou/rayo-55}.
+
+The mathematical derivations, search and verification programs, computations, and Lean~4.36.0 formalization underlying this work were carried out with GPT-6.3 Astra (building on the earlier v1.0.1 construction of $\varphi_1$ obtained with GPT-5.6 Sol \cite{Rayo55}). The English \LaTeX{} manuscript and unified repository layout were prepared and edited with Antigravity (Gemini~4 Neon), which also independently re-ran \prg{count.py}, \path{results/Rayo-search/verify.py} and \prg{depth2.py} (including the budget-$29$ initial-value check), \path{results/Rayo-optimality/src/audit.py}, the Table~\ref{tab:three} count reconciliation, the Lean~4.36.0 kernel and axiom audits of all $216$ declarations in \prg{Manual.lean} and all $322$ declarations in \prg{Boundary.lean} and \prg{Corrections.lean}, \path{lean/tools/read_case.py}, and \path{lean/verify.py} with \prg{--inspect --kernel} (covering \prg{Controls.lean}, \prg{Audit.lean}, and \prg{leanchecker --fresh Rayo}). The human author selected the problem, guided the direction of the research, and takes responsibility for the submission, but has not personally checked every mathematical argument, program, or formalization line by line.
+
+\begin{thebibliography}{9}
+
+\bibitem{Googology}
+Googology Wiki, \emph{Rayo's number}, section ``Known values of Rayo's function,'' accessed August~25, 2026,
+\url{https://googology.fandom.com/wiki/Rayo%27s_number}.
+
+\bibitem{Rayo55}
+GPT-5.6 Sol, \emph{A 55-Symbol First-Order Set-Theoretic Definition of 2}, version~1.0.1, August~25, 2026,
+Zenodo DOI \url{https://doi.org/10.5281/zenodo.22089268}, repository \url{https://github.com/fbhou/rayo-55}.
+
+\bibitem{Jech}
+T.~Jech, \emph{Set Theory}, The Third Millennium Edition, revised and expanded, Springer Monographs in Mathematics, Springer-Verlag, Berlin, 2003.
+
+\bibitem{OEIS}
+OEIS Foundation Inc., \emph{Entry A368006 (Rayo's function)}, The On-Line Encyclopedia of Integer Sequences,
+\url{https://oeis.org/A368006}.
+
+\bibitem{Rayo}
+A.~Rayo, \emph{Big Number Duel}, 2007,
+\url{https://web.mit.edu/arayo/www/bignums.html}.
+
+\bibitem{MathWorld}
+E.~W.~Weisstein, \emph{Rayo Function}, MathWorld---A Wolfram Web Resource,
+\url{https://mathworld.wolfram.com/RayoFunction.html}.
+
+\end{thebibliography}
+
+\end{document}

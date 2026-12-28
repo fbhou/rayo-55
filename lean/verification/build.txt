@@ -1,0 +1,284 @@
+Cold build on Windows x64 with Lean 4.36.0
+python -B verify.py --out .rebuild --jobs 5
+The token parser was added during this build and compiled in the same initially empty directory with check.py -i Parsing. The published script now includes it by default.
+Reported durations are in seconds. The absolute workspace prefix has been removed.
+
+Toolchain Lean 4.36.0
+Lean Manual
+Lean Rayo.Syntax
+Lean Rayo.Enumerate
+Lean Rayo.Sets
+Lean Rayo.Prefix
+Lean Rayo.Prenex
+Lean Rayo.Two
+Lean Rayo.Block
+Lean Rayo.Normalize
+Lean Rayo.Minimal
+Lean Rayo.Local
+Lean Rayo.Structural
+Lean Rayo.Edit
+Lean Rayo.Drop
+Lean Rayo.Saturate
+Lean Rayo.Pin
+Lean Rayo.Root
+Lean Rayo.Levels
+Lean Rayo.Counts
+Lean Rayo.Visit
+Lean Rayo.Pool
+Lean Rayo.Shapes
+Lean Rayo.Generate
+Lean Rayo.Ancestor
+Lean Rayo.Filters
+Lean Rayo.Emit
+Lean Rayo.Batch
+Lean Rayo.Checker.Bits
+Lean Rayo.Checker.Universe
+Lean Rayo.Checker.Table
+Lean Rayo.Checker.World
+Lean Rayo.Checker.Closure
+Lean Rayo.Checker.Extend
+Lean Rayo.Checker.Witness
+Lean Rayo.Checker.Goal
+Lean Rayo.Checker.Fire
+Lean Rayo.Checker.Action
+Lean Rayo.Checker.Hereditary
+Lean Rayo.Checker.Basis
+Lean Rayo.Checker.Replay
+Lean Rayo.Checker.Check
+Lean Rayo.Checker.Batch
+Lean Rayo.Checker.Lookup
+Lean Rayo.Checker.Intervals
+Lean Rayo.Checker.Packed
+Lean Rayo.Diagrams
+Lean Rayo.Matrix
+Lean Rayo.Checker.Alternative
+Lean Rayo.Checker.Bridge
+Lean Rayo.Checker.References
+Lean Rayo.Named
+Lean Rayo.Universe
+Lean Rayo.RefTools
+Lean Rayo.Edge.Duplicate
+Lean Boundary
+Lean Rayo.Edge.Schedule
+Lean Rayo.Edge.Marked
+Lean Rayo.Edge.Support
+Lean Rayo.Edge.Survey
+Lean Rayo.Edge.Checks
+Lean Rayo.Edge.Five
+Lean Rayo.Edge.Vectors
+Lean Rayo.Edge.Order
+Lean Rayo.Edge.Bridge
+Lean Rayo.Edge.Reference
+Lean Rayo.Edge.Claims
+Lean Rayo.Edge.Helpers
+Checked 67 module(s).
+Compiling Manual
+Compiling Rayo.Syntax
+Compiling Rayo.Enumerate
+Compiling Rayo.Sets
+Compiling Rayo.Prefix
+Compiling Rayo.Prenex
+Compiling Rayo.Two
+Compiling Rayo.Block
+Compiling Rayo.Normalize
+Compiling Rayo.Minimal
+Compiling Rayo.Local
+Compiling Rayo.Structural
+Compiling Rayo.Edit
+Compiling Rayo.Drop
+Compiling Rayo.Saturate
+Compiling Rayo.Pin
+Compiling Rayo.Root
+Compiling Rayo.Levels
+Compiling Rayo.Counts
+Compiling Rayo.Visit
+Compiling Rayo.Pool
+Compiling Rayo.Shapes
+Compiling Rayo.Generate
+Compiling Rayo.Ancestor
+Compiling Rayo.Filters
+Compiling Rayo.Emit
+Compiling Rayo.Batch
+Compiling Rayo.Checker.Bits
+Compiling Rayo.Checker.Universe
+Compiling Rayo.Checker.Table
+Compiling Rayo.Checker.World
+Compiling Rayo.Checker.Closure
+Compiling Rayo.Checker.Extend
+Compiling Rayo.Checker.Witness
+Compiling Rayo.Checker.Goal
+Compiling Rayo.Checker.Fire
+Compiling Rayo.Checker.Action
+Compiling Rayo.Checker.Hereditary
+Compiling Rayo.Checker.Basis
+Compiling Rayo.Checker.Replay
+Compiling Rayo.Checker.Check
+Compiling Rayo.Checker.Batch
+Compiling Rayo.Checker.Lookup
+Compiling Rayo.Checker.Intervals
+Compiling Rayo.Checker.Packed
+Compiled .rebuild\Packed.dll
+Gaps passed 1.1
+Run000 passed 12.1
+Run002 passed 98.1
+Run005 passed 109.6
+Run001 passed 133.0
+Run003 passed 137.9
+Run004 passed 161.2
+Run006 passed 105.0
+Run008 passed 127.1
+Run009 passed 123.3
+Run007 passed 152.9
+Run010 passed 131.6
+Run011 passed 165.5
+Run014 passed 131.3
+Run013 passed 199.6
+Run012 passed 207.5
+Run016 passed 110.4
+Run015 passed 235.5
+Run017 passed 164.9
+Run019 passed 149.1
+Run018 passed 165.0
+Run020 passed 155.1
+Run021 passed 194.4
+Run022 passed 153.4
+Run025 passed 172.8
+Run023 passed 201.5
+Run026 passed 149.8
+Run024 passed 250.1
+Run027 passed 209.0
+Run028 passed 131.7
+Run029 passed 215.9
+Run030 passed 219.6
+Run032 passed 211.4
+Run031 passed 289.2
+Run033 passed 234.6
+Run035 passed 135.4
+Run034 passed 274.7
+Run036 passed 197.0
+Run037 passed 191.9
+Run038 passed 209.2
+Run039 passed 171.6
+Run040 passed 161.5
+Run041 passed 193.6
+Run044 passed 218.7
+Run043 passed 237.0
+Run042 passed 271.2
+Run045 passed 221.5
+Run046 passed 191.3
+Run049 passed 148.5
+Run047 passed 164.0
+Run048 passed 170.6
+Run050 passed 134.5
+Run051 passed 154.4
+Coverage passed 9.5
+Lean Proofs.Hand
+Lean Proofs.RefsA
+Lean Proofs.RefsB
+Lean Proofs.RefsC
+Lean Proofs.RefsD
+Lean Proofs.RefsE
+Lean Proofs.RefsF
+Lean Proofs.RefsG
+Lean Proofs.Templates
+Compiling Rayo.Diagrams
+Compiling Rayo.Matrix
+Compiling Rayo.Checker.Alternative
+Compiling Rayo.Checker.Bridge
+Compiling Rayo.Checker.References
+Compiling Rayo.RefTools
+Compiled .rebuild\Finish.dll
+Lean Proofs.Finish
+Lean Proofs.Result
+Compiling Boundary
+Compiling Rayo.Edge.Schedule
+Compiling Rayo.Edge.Survey
+Compiled .rebuild\Survey.dll
+Gaps passed 1.1
+Run001 passed 185.7
+Run002 passed 185.7
+Run000 passed 186.6
+Run004 passed 199.9
+Run003 passed 293.1
+Run007 passed 144.6
+Run008 passed 166.5
+Run006 passed 189.3
+Run005 passed 193.2
+Run009 passed 122.2
+Run010 passed 125.3
+Run011 passed 127.4
+Run012 passed 131.2
+Run013 passed 148.4
+Run014 passed 180.3
+Run017 passed 154.6
+Run016 passed 168.1
+Run015 passed 218.9
+Run018 passed 161.9
+Run019 passed 142.2
+Run021 passed 120.9
+Run022 passed 125.5
+Run020 passed 148.0
+Run023 passed 184.4
+Run024 passed 172.1
+Run026 passed 170.9
+Run025 passed 198.2
+Run029 passed 90.8
+Run027 passed 210.5
+Run028 passed 215.2
+Run031 passed 216.1
+Run032 passed 201.3
+Run033 passed 214.4
+Run030 passed 268.1
+Run038 passed 49.8
+Run034 passed 243.2
+Run037 passed 124.0
+Run036 passed 159.7
+Run035 passed 212.2
+Coverage passed 10.3
+Lean EdgeProofs.Standards
+Lean EdgeProofs.CasesA
+Lean EdgeProofs.CasesB
+Lean EdgeProofs.CasesC
+Lean EdgeProofs.CasesD
+Lean EdgeProofs.CasesE
+Lean EdgeProofs.CasesF
+Lean EdgeProofs.CasesG
+Lean EdgeProofs.CasesH
+Lean EdgeProofs.CasesI
+Lean EdgeProofs.Templates
+Compiling Rayo.Edge.Duplicate
+Compiling Rayo.Edge.Marked
+Compiling Rayo.Edge.Support
+Compiling Rayo.Edge.Checks
+Compiling Rayo.Edge.Five
+Compiling Rayo.Edge.Vectors
+Compiling Rayo.Edge.Order
+Compiling Rayo.Edge.Bridge
+Compiling Rayo.Edge.Reference
+Compiling Rayo.Edge.Claims
+Compiling Rayo.Edge.Helpers
+Compiled .rebuild\Complete55.dll
+Lean EdgeProofs.Finish
+Lean Rayo
+Audit Rayo.names_iff native decisions 0
+Audit Rayo.onlyX_iff native decisions 0
+Audit Rayo.tokens_iff native decisions 0
+Audit Rayo.Expr.read_iff native decisions 0
+Audit Rayo.Iterative.frame native decisions 0
+Audit Rayo.Iterative.images native decisions 0
+Audit Rayo.Iterative.unions native decisions 0
+Audit Rayo.Iterative.extra native decisions 0
+Audit Rayo.Rules.covers native decisions 0
+Audit Rayo.sound native decisions 0
+Audit Rayo.Checker.Tape.sound native decisions 0
+Audit Rayo.Checker.Tape.packed_ok native decisions 0
+Audit Rayo.Checker.Tape.verifyList_ok native decisions 0
+Audit Rayo.Edge.covers native decisions 0
+Audit Rayo.Edge.packed_ok native decisions 0
+Audit Rayo.Edge.finish_ok native decisions 0
+Audit Rayo.Edge.marked_ok native decisions 0
+Audit Rayo.global_threshold native decisions 54
+Audit Rayo.global_value native decisions 95
+Audit Rayo.result native decisions 95
+Axiom report .rebuild\axioms.txt
+Proof checked in 3532.9 seconds

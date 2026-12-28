@@ -1,0 +1,40 @@
+Lean 4.36.0 on Windows x64
+Fresh build installed as .build
+python -B verify.py --inspect --kernel
+
+Toolchain Lean 4.36.0
+'Rayo.Controls.source_names_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rayo.Controls.protects_published' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Rayo.Controls.protects_alternate' depends on axioms: [propext, Classical.choice, Quot.sound]
+Audit Rayo.names_iff native decisions 0
+Audit Rayo.onlyX_iff native decisions 0
+Audit Rayo.tokens_iff native decisions 0
+Audit Rayo.Expr.read_iff native decisions 0
+Audit Rayo.Iterative.frame native decisions 0
+Audit Rayo.Iterative.images native decisions 0
+Audit Rayo.Iterative.unions native decisions 0
+Audit Rayo.Iterative.extra native decisions 0
+Audit Rayo.Rules.covers native decisions 0
+Audit Rayo.sound native decisions 0
+Audit Rayo.Checker.Tape.sound native decisions 0
+Audit Rayo.Checker.Tape.packed_ok native decisions 0
+Audit Rayo.Checker.Tape.verifyList_ok native decisions 0
+Audit Rayo.Edge.covers native decisions 0
+Audit Rayo.Edge.packed_ok native decisions 0
+Audit Rayo.Edge.finish_ok native decisions 0
+Audit Rayo.Edge.marked_ok native decisions 0
+Audit Rayo.global_threshold native decisions 54
+Audit Rayo.global_value native decisions 95
+Audit Rayo.result native decisions 95
+Axiom report .build\axioms.txt
+replaying Rayo with --fresh
+Kernel replay passed
+Inspection completed in 85.2 seconds
+Exit code 0
+
+Additional check of the first complete token-level build
+leanchecker-paranoid --fresh -v Rayo
+replaying Rayo with --fresh
+Exit code 0
+
+Both kernel replays preserve the native_decide dependencies shown in axioms.txt.

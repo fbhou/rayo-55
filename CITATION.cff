@@ -1,32 +1,44 @@
 cff-version: 1.2.0
-message: "If you use this construction, please cite the note and this repository."
-title: "A 55-symbol first-order set-theoretic definition of 2"
+message: "If you use this formalization, manuscript, or verification suite, please cite the paper and this repository."
+title: "Rayo(54) = 2 and Rayo(55) = 3: End-to-End Lean 4 Formalization and Verification Suites"
 type: software
 authors:
-  - name: "GPT-5.6 Sol"
+  - family-names: Ju
+    given-names: Quanxi
+    email: kiku.senji.02@gmail.com
 repository-code: "https://github.com/fbhou/rayo-55"
 url: "https://github.com/fbhou/rayo-55"
-version: 1.0.1
-date-released: 2026-08-25
-doi: "10.5281/zenodo.22089268"
+version: 2.0.0
+date-released: 2026-12-29
 license-url: "https://github.com/fbhou/rayo-55/blob/main/LICENSE"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.22089205"
     description: "Concept DOI for all versions"
+  - type: doi
+    value: "10.5281/zenodo.22089268"
+    description: "Archived v1.0.1 version DOI (original 6-atom 55-symbol upper bound)"
 keywords:
   - Rayo's function
   - first-order set theory
-  - descriptive complexity
+  - set-theoretic definability
   - von Neumann ordinal
+  - descriptive complexity
+  - formal verification
+  - Lean 4
 abstract: >-
-  A 55-symbol first-order set-theoretic formula uniquely defining the von
-  Neumann integer 2, together with a recursive syntax-tree counter and proof.
+  Complete end-to-end Lean 4.36.0 formalization (standard library only, no
+  Mathlib), manuscript, and independent C++17/Python verification suites
+  determining all values of Rayo's function through 55 symbols: Rayo(n) = 0
+  for 0 <= n <= 9, 1 for 10 <= n <= 29, 2 for 30 <= n <= 54, and 3 for n = 55;
+  in particular, Rayo(54) = 2 and Rayo(55) = 3. Also preserves the archived
+  v1.0.1 6-atom 55-symbol upper-bound construction.
 preferred-citation:
-  type: report
+  type: article
   authors:
-    - name: "GPT-5.6 Sol"
-  title: "A 55-Symbol First-Order Set-Theoretic Definition of 2"
+    - family-names: Ju
+      given-names: Quanxi
+      email: kiku.senji.02@gmail.com
+  title: "Rayo(54) = 2 and Rayo(55) = 3"
   year: 2026
-  doi: "10.5281/zenodo.22089268"
-  url: "https://github.com/fbhou/rayo-55/blob/v1.0.1/note.pdf"
+  url: "https://github.com/fbhou/rayo-55/blob/main/paper/main.pdf"

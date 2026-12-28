@@ -1,0 +1,6 @@
+evidence/*.dat -text
+evidence/*.idx -text
+evidence/*.dict -text
+evidence55/*.dat -text
+evidence55/*.idx -text
+evidence55/*.dict -text
