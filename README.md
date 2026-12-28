@@ -117,7 +117,8 @@ python results/Rayo-optimality/boundary/verify55.py
 The official GitHub–Zenodo integration is enabled for this repository:
 
 - **Stable concept DOI (all versions)**: [`10.5281/zenodo.22089205`](https://doi.org/10.5281/zenodo.22089205)
-- **Archived v1.0.1 (original 6-atom 55-symbol upper bound $\varphi_1$)**: release [`v1.0.1`](https://github.com/fbhou/rayo-55/releases/tag/v1.0.1), version DOI [`10.5281/zenodo.22089268`](https://doi.org/10.5281/zenodo.22089268). The original root files [`formula.txt`](formula.txt), [`count.py`](count.py), [`note.tex`](note.tex), and [`note.pdf`](note.pdf) remain preserved at the repository root for backward compatibility.
+- **Current release `v2.0.0` (end-to-end Lean 4 formalization, manuscript, and verification suites)**: release [`v2.0.0`](https://github.com/fbhou/rayo-55/releases/tag/v2.0.0), version DOI [`10.5281/zenodo.25729394`](https://doi.org/10.5281/zenodo.25729394)
+- **Archived `v1.0.1` (original 6-atom 55-symbol upper bound $\varphi_1$)**: release [`v1.0.1`](https://github.com/fbhou/rayo-55/releases/tag/v1.0.1), version DOI [`10.5281/zenodo.22089268`](https://doi.org/10.5281/zenodo.22089268). The original root files [`formula.txt`](formula.txt), [`count.py`](count.py), [`note.tex`](note.tex), and [`note.pdf`](note.pdf) remain preserved at the repository root for backward compatibility.
 
 ---
 

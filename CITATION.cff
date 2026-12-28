@@ -10,6 +10,7 @@ repository-code: "https://github.com/fbhou/rayo-55"
 url: "https://github.com/fbhou/rayo-55"
 version: 2.0.0
 date-released: 2026-12-29
+doi: "10.5281/zenodo.25729394"
 license-url: "https://github.com/fbhou/rayo-55/blob/main/LICENSE"
 identifiers:
   - type: doi
@@ -41,4 +42,5 @@ preferred-citation:
       email: kiku.senji.02@gmail.com
   title: "Rayo(54) = 2 and Rayo(55) = 3"
   year: 2026
+  doi: "10.5281/zenodo.25729394"
   url: "https://github.com/fbhou/rayo-55/blob/main/paper/main.pdf"
